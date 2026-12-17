@@ -1,2 +1,26 @@
-/.dist
-/.venv
+# Virtual environments
+.venv/
+venv/
+
+# Python cache and compiled files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Environment files and secrets
+.env
+.env.*
+!.env.example
+
+# Build and distribution files
+.dist/
+build/
+dist/
+*.egg-info/
+
+# Streamlit cache
+.streamlit/secrets.toml
+
+# Operating-system files
+.DS_Store
+Thumbs.db

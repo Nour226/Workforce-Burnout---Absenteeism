@@ -1,17 +1,19 @@
 #!/usr/bin/env python3
 """
 load_data.py  |  Role A
-Creates the schema, bulk-loads the 4 CSV files with COPY, then creates the KPI views.
+Creates the schema and bulk-loads the four CSV files into PostgreSQL using COPY.
 
 Connection: standard libpq environment variables (PGHOST, PGPORT, PGUSER, PGPASSWORD,
 PGDATABASE) or --dsn "host=... dbname=... user=...".
 """
 import argparse
 from pathlib import Path
+from dotenv import load_dotenv
 
 import psycopg
 
 ROOT = Path(__file__).resolve().parent.parent
+load_dotenv(ROOT / ".env", override=True)
 
 LOAD_ORDER = [  # parents first
     ("departments", "dept_id, dept_name"),
@@ -42,7 +44,7 @@ def main():
         conn.commit()
         conn.autocommit = True
         conn.execute("ANALYZE")
-    print("schema + data + KPI views ready")
+    print("schema + data loaded and analyzed")
 
 
 if __name__ == "__main__":
