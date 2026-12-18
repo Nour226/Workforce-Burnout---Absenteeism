@@ -1,14 +1,16 @@
 """
 Workforce Burnout And Absenteeism Portal
 Streamlit + Plotly decision-support dashboard
+
+DATA SOURCE: PostgreSQL only. Every KPI and chart is produced by a SQL query stored in
+sql/scripts.sql (queries R1-R8) and executed through db.py each time the page runs.
 """
 
 import streamlit as st
 import pandas as pd
-import numpy as np
 import plotly.express as px
 import plotly.graph_objects as go
-from pathlib import Path
+from db import run_script, get_sql, check_connection
 
 # -----------------------------------------------------------------------------
 # Page config
@@ -35,11 +37,26 @@ BLUE = "#1F5FA8"       # primary accent
 BLUE_DEEP = "#12407A"  # strong accent
 AZURE = "#3B82D6"      # mid blue
 SKY = "#9CC3F0"        # soft blue
-AMBER = "#E3A53A"      # status: warning only
-TERRA = "#D0533A"      # status: critical only
+AMBER = "#C98208"      # status: warning only
+TERRA = "#B9432D"      # status: critical only
 
 BLUE_SCALE = [SKY, AZURE, BLUE_DEEP]
 BLUE_SEQ = [BLUE, AZURE, INK, SKY, "#2A9DB8", "#5B7DB1", "#A9C6E8"]
+
+# High-contrast categorical palettes for the absence-pattern charts.
+DAY_COLORS = {
+    "Mon": BLUE,
+    "Tue": "#5B7DB1",
+    "Wed": "#2A9DB8",
+    "Thu": AZURE,
+    "Fri": BLUE_DEEP,
+}
+ABSENCE_REASON_COLORS = {
+    "Back pain / musculoskeletal": BLUE,
+    "Stress / fatigue": AZURE,
+    "Unjustified absence": BLUE_DEEP,
+    "Illness (flu, cold)": "#2A9DB8",
+}
 
 # One font family for the entire app (CSS, cards, and Plotly charts)
 FONT = "'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif"
@@ -103,6 +120,39 @@ st.markdown(
       color: {INK} !important; font-weight: 600 !important; opacity: 1 !important;
   }}
 
+  /* ---------- Sidebar refresh button (blue, matches the app) ---------- */
+  section[data-testid="stSidebar"] [data-testid="stButton"] > button,
+  section[data-testid="stSidebar"] .stButton > button {{
+      width: 100%;
+      background: linear-gradient(135deg, {AZURE} 0%, {BLUE} 55%, {BLUE_DEEP} 100%) !important;
+      color: #fff !important;
+      border: none !important;
+      border-radius: 12px !important;
+      padding: 0.7rem 1rem !important;
+      font-weight: 600 !important;
+      letter-spacing: 0.01em;
+      box-shadow: 0 4px 14px rgba(31, 95, 168, 0.28);
+      transition: transform .15s ease, box-shadow .15s ease, filter .15s ease;
+  }}
+  section[data-testid="stSidebar"] [data-testid="stButton"] > button *,
+  section[data-testid="stSidebar"] .stButton > button * {{
+      color: #fff !important; fill: #fff !important;
+  }}
+  section[data-testid="stSidebar"] [data-testid="stButton"] > button:hover,
+  section[data-testid="stSidebar"] .stButton > button:hover {{
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(31, 95, 168, 0.38);
+      filter: brightness(1.06);
+  }}
+  section[data-testid="stSidebar"] [data-testid="stButton"] > button:active,
+  section[data-testid="stSidebar"] .stButton > button:active {{
+      transform: translateY(0); box-shadow: 0 2px 8px rgba(31, 95, 168, 0.3);
+  }}
+  section[data-testid="stSidebar"] [data-testid="stButton"] > button:focus-visible,
+  section[data-testid="stSidebar"] .stButton > button:focus-visible {{
+      outline: 3px solid {SKY} !important; outline-offset: 2px;
+  }}
+
   /* ---------- Header ---------- */
   .eyebrow {{
       font-size: 0.75rem; font-weight: 600; letter-spacing: 0.14em;
@@ -119,12 +169,14 @@ st.markdown(
 
   /* ---------- KPI strip ---------- */
   .kpi {{
-      position: relative; overflow: hidden;
+      position: relative;
+      overflow: hidden;
+      box-sizing: border-box;
+      height: 214px;
       background: {CARD};
       border: 1px solid {RULE};
       border-radius: 18px;
       padding: 1.1rem 1.2rem 1.15rem 1.2rem;
-      min-height: 168px;
       box-shadow: 0 1px 2px rgba(14, 39, 71, 0.04), 0 6px 18px rgba(31, 95, 168, 0.06);
       transition: transform .18s ease, box-shadow .18s ease;
   }}
@@ -268,7 +320,7 @@ def style_fig(fig, height=360, legend=False):
         showlegend=legend,
         legend=dict(
             orientation="h", yanchor="bottom", y=1.02, xanchor="left", x=0,
-            title=None, font=dict(size=12, family=FONT),
+            title=None, font=dict(size=12, family=FONT, color=INK),
         ),
         hoverlabel=dict(bgcolor=INK, font=dict(color="#fff", family=FONT)),
         coloraxis_showscale=False,
@@ -339,38 +391,30 @@ def rec_table(recs):
     return html + "</div>"
 
 
-RISK_COLORS = {"CRITICAL": TERRA, "WARNING": AMBER, "NORMAL": BLUE}
+# All analytical chart categories use the same blue-family UI palette.
+RISK_COLORS = {"CRITICAL": BLUE_DEEP, "WARNING": "#2A9DB8", "NORMAL": BLUE}
+
+# Status labels come straight from the SQL (R1 / R2); only the display text and colour are chosen here.
+STATUS_EN = {"SURCHARGE CRITIQUE": "Critical", "CHARGE ELEVEE": "Elevated", "CHARGE NORMALE": "Normal"}
+STATUS_COLORS = {"Critical": BLUE_DEEP, "Elevated": "#2A9DB8", "Normal": BLUE}
+
+
+def show_sql(*labels):
+    """Expander that displays the analytical SQL behind a section."""
+    with st.expander("SQL behind this section"):
+        for lab in labels:
+            st.caption(f"sql/scripts.sql, query {lab}")
+            st.code(get_sql(lab), language="sql")
+
 
 # -----------------------------------------------------------------------------
-# Data loading (cached)
+# Database connection check
 # -----------------------------------------------------------------------------
-@st.cache_data
-def load_data():
-    data_dir = Path(__file__).parent.parent / "data"
-    depts = pd.read_csv(data_dir / "departments.csv")
-    emps = pd.read_csv(data_dir / "employees.csv")
-    absences = pd.read_csv(data_dir / "absences.csv")
-    workload = pd.read_csv(data_dir / "weekly_workload.csv")
-
-    absences["start_date"] = pd.to_datetime(absences["start_date"])
-    absences["end_date"] = pd.to_datetime(absences["end_date"])
-    absences["days"] = (absences["end_date"] - absences["start_date"]).dt.days + 1
-    absences["weekday"] = absences["start_date"].dt.dayofweek + 1  # 1=Mon ... 7=Sun
-    absences["month"] = absences["start_date"].dt.to_period("M").astype(str)
-
-    workload["week_start"] = pd.to_datetime(workload["week_start"])
-    workload["overtime"] = np.maximum(workload["hours_worked"] - 40, 0)
-    workload["month"] = workload["week_start"].dt.to_period("M").astype(str)
-
-    emps = emps.merge(depts, on="dept_id")
-    absences = absences.merge(
-        emps[["employee_id", "dept_id", "dept_name", "job_role", "full_name"]], on="employee_id"
-    )
-    workload = workload.merge(emps[["employee_id", "dept_id", "dept_name"]], on="employee_id")
-    return depts, emps, absences, workload
-
-
-depts, emps, absences, workload = load_data()
+_err = check_connection()
+if _err:
+    st.error("Cannot connect to PostgreSQL. Check your .env file (see .env.example) and that the database is running.")
+    st.code(_err)
+    st.stop()
 
 # -----------------------------------------------------------------------------
 # Sidebar
@@ -381,28 +425,8 @@ with st.sidebar:
         unsafe_allow_html=True,
     )
     st.markdown("<br>", unsafe_allow_html=True)
+    st.button("Refresh from database", icon=":material/refresh:", width="stretch")
 
-    all_depts = sorted(depts["dept_name"].tolist())
-    selected_depts = st.multiselect("Departments", options=all_depts, default=all_depts)
-
-    date_min = absences["start_date"].min().date()
-    date_max = absences["start_date"].max().date()
-    date_range = st.date_input(
-        "Absence period",
-        value=(date_min, date_max),
-        min_value=date_min,
-        max_value=date_max,
-    )
-
-# Apply filters
-abs_f = absences[absences["dept_name"].isin(selected_depts)]
-if len(date_range) == 2:
-    abs_f = abs_f[
-        (abs_f["start_date"].dt.date >= date_range[0])
-        & (abs_f["start_date"].dt.date <= date_range[1])
-    ]
-wl_f = workload[workload["dept_name"].isin(selected_depts)]
-emps_f = emps[emps["dept_name"].isin(selected_depts)]
 
 # -----------------------------------------------------------------------------
 # Header
@@ -415,47 +439,42 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
-if abs_f.empty or not selected_depts:
-    st.warning("No data for the current filters. Select at least one department and a valid period.")
-    st.stop()
+# -----------------------------------------------------------------------------
+# Run the analytical queries (each result is used exactly as PostgreSQL returns it)
+# -----------------------------------------------------------------------------
+r1 = run_script("R1")   # annual overtime by department
+r2 = run_script("R2")   # quarterly overtime by department
+r3 = run_script("R3")   # critical burnout count
+r4 = run_script("R4")   # critical employees list
+r5 = run_script("R5")   # burnout risk by department
+r6 = run_script("R6")   # absence summary by department
+r7 = run_script("R7")   # unplanned absences by weekday
+DAY_EN = {"Lundi": "Mon", "Mardi": "Tue", "Mercredi": "Wed", "Jeudi": "Thu", "Vendredi": "Fri", "Samedi": "Sat", "Dimanche": "Sun"}
+r7["day_name"] = r7["day_name"].map(DAY_EN).fillna(r7["day_name"])   # display labels only
+r8 = run_script("R8")   # unplanned absences by department and reason
 
 # -----------------------------------------------------------------------------
-# KPI calculations
+# KPI cards: values read directly from the query results (no recalculation)
 # -----------------------------------------------------------------------------
-total_emps = emps_f["employee_id"].nunique()
-total_absence_days = abs_f["days"].sum()
-unplanned = abs_f[abs_f["absence_type"] == "Unplanned"]
-unplanned_days = unplanned["days"].sum()
-unplanned_rate = (unplanned_days / total_absence_days * 100) if total_absence_days > 0 else 0
-avg_ot = wl_f["overtime"].sum() / (total_emps * 52) if total_emps > 0 else 0
-unjustified_days = int(abs_f[~abs_f["is_justified"]]["days"].sum())
+top_abs = r6.iloc[0]      # R6 is sorted by unplanned rate, highest first
+top_ot = r1.iloc[0]       # R1 is ranked by overtime, highest first
+top_day = r7.loc[r7["total_unplanned_events"].idxmax()]
 
-# Burnout risk (per employee, limited to the selected departments)
-vac = (
-    absences[
-        (absences["absence_type"] == "Planned leave")
-        & (absences["reason"] == "Annual Leave")
-    ]
-    .groupby("employee_id")["days"]
-    .sum()
-)
-work_m = wl_f.groupby("employee_id").agg(avg_h=("hours_worked", "mean"), max_h=("hours_worked", "max"))
-risk = work_m.join(vac.rename("vac_days")).fillna(0)
-critical_mask = ((risk["avg_h"] > 48) | (risk["max_h"] > 58)) & (risk["vac_days"] < 10)
-critical_count = int(critical_mask.sum())
-
-cols = st.columns(5, gap="medium")
+cols = st.columns(4, gap="medium")
 cards = [
-    kpi("Employees in scope", f"{total_emps:,}", "in selected departments", icon="users"),
-    kpi("Unplanned absence", f"{unplanned_rate:.1f}%", "share of all absence days", icon="calendar"),
-    kpi("Weekly overtime", f"{avg_ot:.2f} h", "average per employee", icon="clock"),
-    kpi("Critical burnout risk", f"{critical_count}", "need action now", alert=True, icon="alert"),
-    kpi("Unjustified days", f"{unjustified_days:,}", "no valid reason on file", icon="file"),
+    kpi("Critical burnout risk", f"{int(r3.iloc[0, 0])}", "employees need action now", alert=True, icon="alert"),
+    kpi("Highest unplanned absence", f"{top_abs['unplanned_absence_rate_pct']:.1f}%",
+        f"{top_abs['department_name']}", icon="calendar"),
+    kpi("Highest weekly overtime", f"{top_ot['avg_weekly_overtime_per_emp']:.2f} h",
+        f"{top_ot['department_name']}, per employee", icon="clock"),
+    kpi("Peak absence day", f"{top_day['day_name']}", f"{int(top_day['total_unplanned_events']):,} unplanned events",
+        icon="users"),
 ]
 for c, html in zip(cols, cards):
     c.markdown(html, unsafe_allow_html=True)
 
 st.markdown("<div style='height:1.4rem'></div>", unsafe_allow_html=True)
+show_sql("R3", "R1", "R6", "R7")
 
 # -----------------------------------------------------------------------------
 # Sections (all on ONE scrolling page)
@@ -468,37 +487,20 @@ with tab1:
     st.subheader("Where absence hurts most")
     st.markdown(
         '<div class="section-intro">Unplanned absence is the clearest signal of operational disruption, '
-        "so departments are ranked by its share of total absence days.</div>",
+        "so departments are ranked by its share of total absence days (query R6).</div>",
         unsafe_allow_html=True,
     )
-
-    dept_summary = (
-        abs_f.assign(
-            unp=np.where(abs_f["absence_type"] == "Unplanned", abs_f["days"], 0),
-            unj=np.where(~abs_f["is_justified"], abs_f["days"], 0),
-        )
-        .groupby("dept_name")
-        .agg(
-            total_days=("days", "sum"),
-            unplanned_days=("unp", "sum"),
-            unjustified_days=("unj", "sum"),
-            n_emps=("employee_id", "nunique"),
-        )
-        .reset_index()
-    )
-    dept_summary["unplanned_rate"] = (dept_summary["unplanned_days"] / dept_summary["total_days"] * 100).round(2)
-    dept_summary = dept_summary.sort_values("unplanned_rate", ascending=False)
 
     c1, c2 = st.columns([1.25, 1], gap="large")
     with c1:
         chart_title("Unplanned absence rate by department")
         fig = px.bar(
-            dept_summary,
-            x="dept_name",
-            y="unplanned_rate",
-            color="unplanned_rate",
+            r6,
+            x="department_name",
+            y="unplanned_absence_rate_pct",
+            color="unplanned_absence_rate_pct",
             color_continuous_scale=BLUE_SCALE,
-            text="unplanned_rate",
+            text="unplanned_absence_rate_pct",
         )
         fig.update_traces(texttemplate="%{text:.1f}%", textposition="outside", marker_line_width=0, cliponaxis=False)
         fig.update_yaxes(title=None, ticksuffix="%")
@@ -508,13 +510,15 @@ with tab1:
     with c2:
         chart_title("Department detail")
         st.dataframe(
-            dept_summary[["dept_name", "n_emps", "total_days", "unplanned_days", "unplanned_rate"]].rename(
+            r6[["department_name", "total_employees", "total_absence_days", "unplanned_absence_days",
+                "unjustified_absence_days", "unplanned_absence_rate_pct"]].rename(
                 columns={
-                    "dept_name": "Department",
-                    "n_emps": "Employees",
-                    "total_days": "Absence days",
-                    "unplanned_days": "Unplanned days",
-                    "unplanned_rate": "Unplanned %",
+                    "department_name": "Department",
+                    "total_employees": "Employees",
+                    "total_absence_days": "Absence days",
+                    "unplanned_absence_days": "Unplanned days",
+                    "unjustified_absence_days": "Unjustified days",
+                    "unplanned_absence_rate_pct": "Unplanned %",
                 }
             ),
             width="stretch",
@@ -522,87 +526,77 @@ with tab1:
             height=330,
         )
 
-    if len(dept_summary) >= 2:
-        top, second, low = dept_summary.iloc[0], dept_summary.iloc[1], dept_summary.iloc[-1]
-        gap = top["unplanned_rate"] - low["unplanned_rate"]
+    if len(r6) >= 2:
+        top, second, low = r6.iloc[0], r6.iloc[1], r6.iloc[-1]
         finding(
-            f"{top['dept_name']} and {second['dept_name']} carry the heaviest unplanned-absence load",
-            f"{top['dept_name']} ({top['unplanned_rate']:.1f}%) and {second['dept_name']} "
-            f"({second['unplanned_rate']:.1f}%) sit about {gap:.1f} points above {low['dept_name']} "
-            f"({low['unplanned_rate']:.1f}%). These teams account for most of the disruption risk.",
+            f"{top['department_name']} and {second['department_name']} carry the heaviest unplanned-absence load",
+            f"{top['department_name']} ({top['unplanned_absence_rate_pct']:.1f}%) and {second['department_name']} "
+            f"({second['unplanned_absence_rate_pct']:.1f}%) rank above {low['department_name']} "
+            f"({low['unplanned_absence_rate_pct']:.1f}%). These teams account for most of the disruption risk.",
         )
+    show_sql("R6")
 
 # ========== SECTION 2 ==========
 with tab2:
     section_title("02", "Overtime &amp; workload")
     st.subheader("Overtime pressure")
     st.markdown(
-        '<div class="section-intro">Average weekly overtime per employee. Up to 2 h is normal; '
-        "between 5 h and 8.5 h is elevated; <b>above 8.5 h is critical</b> (official thresholds from R1).</div>",
+        '<div class="section-intro">Average weekly overtime per employee, ranked by department (query R1) and '
+        "tracked by quarter (query R2). Status thresholds come from the SQL: "
+        "<b>above 5 h is elevated, above 8.5 h is critical</b>.</div>",
         unsafe_allow_html=True,
     )
 
-    ot_summary = (
-        wl_f.groupby("dept_name")
-        .agg(total_ot=("overtime", "sum"), n_emps=("employee_id", "nunique"))
-        .reset_index()
-    )
-    ot_summary["avg_weekly_ot"] = (ot_summary["total_ot"] / (ot_summary["n_emps"] * 52)).round(2)
-    ot_summary["status"] = ot_summary["avg_weekly_ot"].apply(
-        lambda x: "Critical" if x > 8.5 else ("Elevated" if x >= 5 else "Normal")
-    )
-    ot_summary = ot_summary.sort_values("avg_weekly_ot", ascending=False)
+    r1d = r1.assign(status=r1["department_status"].map(STATUS_EN))
+    r2d = r2.assign(status=r2["department_status"].map(STATUS_EN))
 
     c1, c2 = st.columns(2, gap="large")
     with c1:
-        chart_title("Average weekly overtime per employee")
+        chart_title("Average weekly overtime per employee (annual)")
         fig = px.bar(
-            ot_summary,
-            x="dept_name",
-            y="avg_weekly_ot",
+            r1d,
+            x="department_name",
+            y="avg_weekly_overtime_per_emp",
             color="status",
-            color_discrete_map={"Critical": TERRA, "Elevated": AMBER, "Normal": BLUE},
+            color_discrete_map=STATUS_COLORS,
             category_orders={"status": ["Normal", "Elevated", "Critical"]},
-            text="avg_weekly_ot",
+            text="avg_weekly_overtime_per_emp",
         )
         fig.update_traces(texttemplate="%{text:.2f} h", textposition="outside", marker_line_width=0, cliponaxis=False)
-        fig.add_hline(y=2, line_dash="dot", line_color=MUTED, line_width=1,
-                annotation_text="2 h normal", annotation_font_color=MUTED, annotation_position="top right")
-        fig.add_hline(y=5, line_dash="dot", line_color=AMBER, line_width=1,
-            annotation_text="5 h elevated", annotation_font_color=AMBER, annotation_position="top right")
-        fig.add_hline(y=8.5, line_dash="dot", line_color=TERRA, line_width=1.5,
-            annotation_text="8.5 h critical", annotation_font_color=TERRA, annotation_position="top right")
+        fig.add_hline(y=5, line_dash="dot", line_color="#2A9DB8", line_width=1,
+                      annotation_text="5 h elevated", annotation_font_color="#2A9DB8", annotation_position="top right")
+        fig.add_hline(y=8.5, line_dash="dot", line_color=BLUE_DEEP, line_width=1.5,
+                      annotation_text="8.5 h critical", annotation_font_color=BLUE_DEEP, annotation_position="top right")
         fig.update_yaxes(title=None, ticksuffix=" h")
         fig.update_layout(bargap=0.35)
         st.plotly_chart(style_fig(fig, 390, legend=True), width="stretch")
 
     with c2:
-        chart_title("Total overtime hours by month")
-        monthly_ot = wl_f.groupby(["month", "dept_name"])["overtime"].sum().reset_index()
+        chart_title("Average weekly overtime per employee, by quarter")
         fig2 = px.line(
-            monthly_ot,
-            x="month",
-            y="overtime",
-            color="dept_name",
+            r2d.sort_values("quarter"),
+            x="quarter",
+            y="avg_weekly_overtime_per_emp",
+            color="department_name",
             markers=True,
             color_discrete_sequence=BLUE_SEQ,
         )
-        fig2.update_traces(line=dict(width=2.5), marker=dict(size=6))
-        fig2.update_yaxes(title=None)
-        fig2.update_xaxes(tickangle=-45)
+        fig2.update_traces(line=dict(width=2.5), marker=dict(size=8))
+        fig2.update_yaxes(title=None, ticksuffix=" h")
         st.plotly_chart(style_fig(fig2, 390, legend=True), width="stretch")
 
-    top = ot_summary.iloc[0]
+    top = r1.iloc[0]
     finding(
-        f"{top['dept_name']} works under the heaviest sustained overtime",
-        f"Employees there average {top['avg_weekly_ot']:.2f} h of overtime a week"
+        f"{top['department_name']} works under the heaviest sustained overtime",
+        f"Employees there average {top['avg_weekly_overtime_per_emp']:.2f} h of overtime a week"
         + (
-            f", followed by {ot_summary.iloc[1]['dept_name']} at {ot_summary.iloc[1]['avg_weekly_ot']:.2f} h"
-            if len(ot_summary) > 1
+            f", followed by {r1.iloc[1]['department_name']} at {r1.iloc[1]['avg_weekly_overtime_per_emp']:.2f} h"
+            if len(r1) > 1
             else ""
         )
-        + ". Staying above the 2 h threshold week after week is an early indicator of burnout.",
+        + ". Staying above the normal threshold week after week is an early indicator of burnout.",
     )
+    show_sql("R1", "R2")
 
 # ========== SECTION 3 ==========
 with tab3:
@@ -610,36 +604,18 @@ with tab3:
     st.subheader("Who is already in the red zone")
     st.markdown(
         '<div class="section-intro"><b>Critical</b> means average weekly hours above 48, or a peak week above 58, '
-        "combined with fewer than 10 days of annual leave taken.</div>",
+        "combined with fewer than 10 days of annual leave taken (queries R3, R4, R5).</div>",
         unsafe_allow_html=True,
     )
 
-    def risk_level(row):
-        if (row["avg_h"] > 48 or row["max_h"] > 58) and row["vac_days"] < 10:
-            return "CRITICAL"
-        if (45 <= row["avg_h"] <= 48) or (10 <= row["vac_days"] <= 15):
-            return "WARNING"
-        return "NORMAL"
-
-    risk["risk_level"] = risk.apply(risk_level, axis=1)
-    risk_tbl = risk.reset_index().merge(
-        emps[["employee_id", "full_name", "dept_name", "job_role"]], on="employee_id"
-    )
-
-    risk_by_dept = (
-        risk_tbl.groupby("dept_name")["risk_level"].value_counts().unstack(fill_value=0).reset_index()
-    )
-    for col in ["CRITICAL", "WARNING", "NORMAL"]:
-        if col not in risk_by_dept.columns:
-            risk_by_dept[col] = 0
-    risk_by_dept = risk_by_dept.sort_values("CRITICAL", ascending=False)
+    rb = r5.rename(columns={"critical_count": "CRITICAL", "warning_count": "WARNING", "normal_count": "NORMAL"})
 
     c1, c2 = st.columns([1, 1.2], gap="large")
     with c1:
         chart_title("Risk level by department")
         fig = px.bar(
-            risk_by_dept,
-            x="dept_name",
+            rb,
+            x="department_name",
             y=["NORMAL", "WARNING", "CRITICAL"],
             barmode="stack",
             color_discrete_map=RISK_COLORS,
@@ -649,18 +625,18 @@ with tab3:
         fig.update_layout(bargap=0.35)
         st.plotly_chart(style_fig(fig, 370, legend=True), width="stretch")
 
-    critical_list = risk_tbl[risk_tbl["risk_level"] == "CRITICAL"].sort_values("avg_h", ascending=False)
     with c2:
-        chart_title(f"{len(critical_list)} employees in the critical zone")
+        chart_title(f"{len(r4)} employees in the critical zone")
         st.dataframe(
-            critical_list[["full_name", "dept_name", "job_role", "avg_h", "max_h", "vac_days"]].rename(
+            r4[["full_name", "department_name", "job_role", "avg_weekly_hours",
+                "max_weekly_hours", "total_vacation_days"]].rename(
                 columns={
                     "full_name": "Name",
-                    "dept_name": "Department",
+                    "department_name": "Department",
                     "job_role": "Role",
-                    "avg_h": "Avg hrs/wk",
-                    "max_h": "Peak hrs",
-                    "vac_days": "Leave days",
+                    "avg_weekly_hours": "Avg hrs/wk",
+                    "max_weekly_hours": "Peak hrs",
+                    "total_vacation_days": "Leave days",
                 }
             ),
             width="stretch",
@@ -673,93 +649,93 @@ with tab3:
             },
         )
 
+    st.subheader("Critical-risk percentage by department")
+    st.dataframe(
+        rb[["department_name", "total_employees", "CRITICAL", "critical_burnout_rate_pct"]].rename(
+            columns={
+                "department_name": "Department",
+                "total_employees": "Employees",
+                "CRITICAL": "Critical employees",
+                "critical_burnout_rate_pct": "Critical risk %",
+            }
+        ),
+        width="stretch",
+        hide_index=True,
+        column_config={
+            "Critical risk %": st.column_config.NumberColumn(format="%.2f%%"),
+        },
+    )
+
     finding(
         "A small group carries a large risk",
-        f"{len(critical_list)} employees combine extreme hours with too little recovery leave. "
+        f"{int(r3.iloc[0, 0])} employees combine extreme hours with too little recovery leave. "
         "Acting early on this group protects their health and keeps their teams running.",
     )
+    show_sql("R3", "R4", "R5")
 
 # ========== SECTION 4 ==========
 with tab4:
     section_title("04", "Absence patterns")
     st.subheader("When and why people are absent")
     st.markdown(
-        '<div class="section-intro">Timing and reasons behind unplanned absence, to separate genuine illness '
-        "from avoidable patterns.</div>",
+        '<div class="section-intro">Timing (query R7) and reasons (query R8) behind unplanned absence, '
+        "to separate genuine illness from avoidable patterns.</div>",
         unsafe_allow_html=True,
     )
 
-    unp = abs_f[abs_f["absence_type"] == "Unplanned"]
     c1, c2 = st.columns(2, gap="large")
 
     with c1:
         chart_title("Unplanned absences by weekday")
-        names = {1: "Mon", 2: "Tue", 3: "Wed", 4: "Thu", 5: "Fri", 6: "Sat", 7: "Sun"}
-        wd = unp.groupby("weekday").agg(events=("absence_id", "count")).reset_index()
-        wd["day_name"] = wd["weekday"].map(names)
-        fig = px.bar(wd, x="day_name", y="events", color="events",
-                     color_continuous_scale=BLUE_SCALE, text="events")
+        fig = px.bar(r7, x="day_name", y="total_unplanned_events", color="day_name",
+                     color_discrete_map=DAY_COLORS, text="total_unplanned_events")
         fig.update_traces(textposition="outside", marker_line_width=0, cliponaxis=False)
-        fig.update_xaxes(categoryorder="array", categoryarray=list(names.values()))
+        fig.update_xaxes(categoryorder="array", categoryarray=r7["day_name"].tolist())
         fig.update_yaxes(title=None)
         fig.update_layout(bargap=0.3)
         st.plotly_chart(style_fig(fig, 350), width="stretch")
-        st.caption("Mondays and Fridays stand out — typical of discretionary or recovery-related absence.")
+        st.caption("Number of unplanned absence events per weekday, from query R7.")
 
     with c2:
-        chart_title("Top unplanned absence reasons (days)")
-        reasons = unp.groupby("reason")["days"].sum().sort_values(ascending=False).head(8).reset_index()
-        fig = px.bar(reasons, x="days", y="reason", orientation="h", color="days",
-                     color_continuous_scale=BLUE_SCALE, text="days")
-        fig.update_traces(texttemplate="%{text:.0f}", textposition="outside", marker_line_width=0, cliponaxis=False)
-        fig.update_yaxes(categoryorder="total ascending", title=None)
-        fig.update_xaxes(title=None)
+        chart_title("Share of unplanned events by weekday (%)")
+        fig = px.bar(r7, x="day_name", y="pct_of_total_unplanned_events", color="day_name",
+                     color_discrete_map=DAY_COLORS, text="pct_of_total_unplanned_events")
+        fig.update_traces(texttemplate="%{text:.1f}%", textposition="outside", marker_line_width=0, cliponaxis=False)
+        fig.update_xaxes(categoryorder="array", categoryarray=r7["day_name"].tolist())
+        fig.update_yaxes(title=None, ticksuffix="%")
         fig.update_layout(bargap=0.3)
         st.plotly_chart(style_fig(fig, 350), width="stretch")
 
-    chart_title("Unplanned absence days over time")
-    trend = unp.groupby("month")["days"].sum().reset_index()
-    fig = go.Figure(
-        go.Scatter(
-            x=trend["month"], y=trend["days"], mode="lines+markers",
-            line=dict(color=BLUE, width=3, shape="spline"),
-            marker=dict(size=7, color=BLUE),
-            fill="tozeroy", fillcolor="rgba(31,95,168,0.12)",
-        )
-    )
-    fig.update_yaxes(title=None)
-    st.plotly_chart(style_fig(fig, 260), width="stretch")
-
-    # ---- Unplanned absence reasons for EACH department ----
     st.subheader("Absence reasons in each department")
     st.markdown(
         '<div class="section-intro">What drives unplanned absence in every department: '
-        "share of each department's unplanned absence days, by reason.</div>",
+        "lost days by reason, as returned by query R8.</div>",
         unsafe_allow_html=True,
     )
-    rd = unp.groupby(["dept_name", "reason"])["days"].sum().reset_index()
-    rd["pct"] = (rd["days"] / rd.groupby("dept_name")["days"].transform("sum") * 100).round(1)
-
-    r1, r2 = st.columns([1, 1], gap="medium")
-    with r1:
-        chart_title("Share of unplanned absence days by reason, per department")
+    r81, r82 = st.columns([1, 1], gap="medium")
+    with r81:
+        chart_title("Unplanned lost days by reason, per department")
         figr = px.bar(
-            rd, x="dept_name", y="pct", color="reason", barmode="group", text="pct",
-            color_discrete_sequence=BLUE_SEQ,
+            r8, x="department_name", y="total_lost_days", color="reason", barmode="group",
+            color_discrete_map=ABSENCE_REASON_COLORS,
         )
-        figr.update_traces(texttemplate="%{text:.1f}%", textposition="outside", marker_line_width=0, cliponaxis=False)
-        figr.update_yaxes(title=None, ticksuffix="%")
+        figr.update_traces(marker_line_width=0)
+        figr.update_yaxes(title=None)
         figr.update_layout(bargap=0.25)
         st.plotly_chart(style_fig(figr, 400, legend=True), width="stretch")
-    with r2:
-        chart_title("Unplanned absence days (count)")
-        piv = rd.pivot(index="reason", columns="dept_name", values="days").fillna(0).astype(int)
-        piv["Total"] = piv.sum(axis=1)
-        st.dataframe(piv.sort_values("Total", ascending=False).reset_index().rename(columns={"reason": "Reason"}),
-                     width="stretch", hide_index=True)
-        top_r = rd.loc[rd.groupby("dept_name")["pct"].idxmax()]
-        for _, r in top_r.iterrows():
-            st.caption(f"**{r['dept_name']}**: main reason is {r['reason']} ({r['pct']:.1f}%)")
+    with r82:
+        chart_title("Detail by department and reason")
+        st.dataframe(
+            r8.rename(columns={
+                "department_name": "Department",
+                "reason": "Reason",
+                "total_absence_events": "Events",
+                "total_lost_days": "Lost days",
+                "avg_duration_per_event_days": "Avg days / event",
+            }),
+            width="stretch", hide_index=True, height=400,
+        )
+    show_sql("R7", "R8")
 
 # ========== SECTION 5 ==========
 with tab5:
@@ -771,41 +747,29 @@ with tab5:
         unsafe_allow_html=True,
     )
 
-    # Evidence strings are built from the live data
-    hot_depts = " &amp; ".join(dept_summary["dept_name"].head(2).tolist())
-    ot_top = ot_summary.iloc[0]
-
-    # Live correlation between average overtime and unplanned absence days per employee
-    ot_emp = wl_f.groupby("employee_id")["overtime"].mean().rename("ot")
-    unp_emp = unp.groupby("employee_id")["days"].sum().rename("unp")
-    corr_df = pd.concat([ot_emp, unp_emp], axis=1).fillna({"unp": 0}).dropna()
-    corr_val = corr_df["ot"].corr(corr_df["unp"]) if len(corr_df) > 2 else np.nan
-    corr_text = (
-        f"Overtime and unplanned absence move together (r ≈ {corr_val:.2f} across employees)."
-        if pd.notna(corr_val)
-        else "Overtime and unplanned absence tend to move together."
-    )
+    hot_depts = " &amp; ".join(r6["department_name"].head(2).tolist())
 
     recs = [
         (
             "01",
             f"Rebalance workload in {hot_depts}",
-            f"Highest unplanned-absence rates, and {ot_top['dept_name']} leads on overtime "
-            f"({ot_top['avg_weekly_ot']:.1f} h/week).",
-            "Share capacity across teams or bring in contractor support during the busiest months.",
+            f"Highest unplanned-absence rates, and {top_ot['department_name']} leads on overtime "
+            f"({top_ot['avg_weekly_overtime_per_emp']:.1f} h/week).",
+            "Share capacity across teams or bring in contractor support during the busiest quarters.",
             "10–15% fewer unplanned absence days within 6 months.",
         ),
         (
             "02",
             "Protect the critical-risk group now",
-            f"{critical_count} employees show sustained extreme hours and little annual leave.",
+            f"{int(r3.iloc[0, 0])} employees show sustained extreme hours and little annual leave.",
             "Schedule recovery leave, coach their managers and audit their workload.",
-            "Prevents at least 2–3 long-term absences or resignations.",
+            "Prevents long-term absences or resignations in the highest-risk group.",
         ),
         (
             "03",
             "Pilot wellbeing programmes where pressure is highest",
-            corr_text,
+            f"{top_day['day_name']} is the peak unplanned-absence day "
+            f"({int(top_day['total_unplanned_events']):,} events).",
             "Stress-management workshops, flexible Fridays, and a clearer absence-justification process.",
             "Fewer Monday and Friday spikes and better engagement scores.",
         ),
