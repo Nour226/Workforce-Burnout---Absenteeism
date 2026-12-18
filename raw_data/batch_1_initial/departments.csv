@@ -1,0 +1,7 @@
+department_id,department_name,cost_center,manager_name
+1,Human Resources,CC-HR-001,Nadia Benali
+2,  Sales ,CC-SAL-002,Karim Haddad
+3,RnD,CC-RND-003,Samir Mansouri
+4,IT & Infrastructure,CC-IT-004,Lina Khelifa
+5,Customer Support,CC-CS-005,Yasmine Saidi
+6,Operations & Logistics,CC-OPS-006,Omar Rahmani
