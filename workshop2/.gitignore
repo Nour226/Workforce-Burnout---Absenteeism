@@ -1,0 +1,12 @@
+# Environments & secrets
+.env
+*.log
+
+# OS / Editor files
+.DS_Store
+Thumbs.db
+.vscode/
+
+# Python / Airflow cache
+__pycache__/
+*.pyc
