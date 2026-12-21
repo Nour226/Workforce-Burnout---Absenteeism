@@ -1,5 +1,4 @@
--- Workshop #02 - Reliable HR data pipeline / PostgreSQL target architecture
--- staging is intentionally permissive: KNIME validates and routes bad rows first.
+
 CREATE SCHEMA IF NOT EXISTS staging;
 CREATE SCHEMA IF NOT EXISTS core;
 CREATE SCHEMA IF NOT EXISTS governance;
