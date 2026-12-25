@@ -10,3 +10,9 @@ Thumbs.db
 # Python / Airflow cache
 __pycache__/
 *.pyc
+
+dashboard/.streamlit/secrets.toml
+airflow/.env
+
+# Airflow generated files
+airflow/logs/
