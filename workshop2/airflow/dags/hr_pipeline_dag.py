@@ -20,6 +20,26 @@ with DAG(
     tags=["hr", "elt", "workshop2", "postgresql"],
 ) as dag:
 
+    # Les procédures capturent leurs erreurs : on lit le dernier statut du log
+    # et on fait échouer la tâche s'il n'est pas SUCCESS.
+    def check_load(task_id, batch_name):
+        return SQLExecuteQueryOperator(
+            task_id=task_id,
+            conn_id="hr_pipeline_db_conn",
+            sql=f"""
+                DO $$
+                BEGIN
+                    IF (SELECT status FROM governance.pipeline_execution_logs
+                        WHERE batch_name = '{batch_name}'
+                        ORDER BY run_id DESC LIMIT 1) IS DISTINCT FROM 'SUCCESS' THEN
+                        RAISE EXCEPTION 'Load failed for {batch_name}';
+                    END IF;
+                END $$;
+            """,
+            retries=0,  # relancer la vérification seule ne changerait rien
+            execution_timeout=timedelta(minutes=5),
+        )
+
     # 1. Vérification que KNIME a bien alimenté les tables principales de staging
     verify_staging = SQLExecuteQueryOperator(
         task_id="verify_staging_ready",
@@ -51,6 +71,7 @@ with DAG(
         sql="CALL core.sp_load_batch1_initial();",
         execution_timeout=timedelta(minutes=10),
     )
+    check_batch1 = check_load("check_batch1", "batch_1_initial")
 
     # 3. Batch 2 : Chargement incrémental Semaine 53 (UPSERT)
     load_batch2 = SQLExecuteQueryOperator(
@@ -59,6 +80,7 @@ with DAG(
         sql="CALL core.sp_load_batch2_week53();",
         execution_timeout=timedelta(minutes=10),
     )
+    check_batch2 = check_load("check_batch2", "batch_2_week53")
 
     # 4. Batch 3 : Corrections Semaine 54 (UPSERT)
     load_batch3 = SQLExecuteQueryOperator(
@@ -67,6 +89,7 @@ with DAG(
         sql="CALL core.sp_load_batch3_week54();",
         execution_timeout=timedelta(minutes=10),
     )
+    check_batch3 = check_load("check_batch3", "batch_3_week54")
 
     # 5. Audit automatique post-exécution (governance)
     audit_governance = SQLExecuteQueryOperator(
@@ -91,4 +114,10 @@ with DAG(
     )
 
     # Ordre strict d'exécution
-    verify_staging >> load_batch1 >> load_batch2 >> load_batch3 >> audit_governance
+    (
+        verify_staging
+        >> load_batch1 >> check_batch1
+        >> load_batch2 >> check_batch2
+        >> load_batch3 >> check_batch3
+        >> audit_governance
+    )
