@@ -12,11 +12,15 @@ AS $$
 BEGIN
     IF p_value IS NULL OR TRIM(p_value) = '' THEN
         RETURN NULL;
-    ELSIF p_value LIKE '__/__/____%' THEN
-        RETURN TO_DATE(TRIM(p_value), 'DD/MM/YYYY');
-    ELSE
-        RETURN TRIM(p_value)::DATE;
     END IF;
+    IF p_value ~ '^\d{4}-\d{2}-\d{2}' THEN
+        RETURN TO_DATE(SUBSTRING(p_value FROM 1 FOR 10), 'YYYY-MM-DD');
+    ELSIF p_value ~ '^\d{2}/\d{2}/\d{4}' THEN
+        RETURN TO_DATE(SUBSTRING(p_value FROM 1 FOR 10), 'DD/MM/YYYY');
+    ELSIF p_value ~ '^\d{2}-\d{2}-\d{4}' THEN
+        RETURN TO_DATE(SUBSTRING(p_value FROM 1 FOR 10), 'DD-MM-YYYY');
+    END IF;
+    RETURN NULL;
 EXCEPTION WHEN OTHERS THEN
     RETURN NULL;
 END;
@@ -79,7 +83,7 @@ DECLARE
     v_survey_count   INTEGER := 0;
     v_total_inserted INTEGER := 0;
 BEGIN
-    -- 3.1 Employees
+    -- 3.1 Employees (with normalized department matching: R&D <-> RnD, IT_INFRA <-> IT & Infrastructure)
     INSERT INTO core.employees (
         employee_id, first_name, last_name, email, department_id,
         seniority_level, contract_hours, vacation_days_taken,
@@ -99,7 +103,9 @@ BEGIN
         COALESCE(core.safe_to_timestamp(s.updated_at::TEXT), NOW())
     FROM staging.stg_employees s
     LEFT JOIN core.departments d
-        ON LOWER(TRIM(s.department_raw_name)) = LOWER(TRIM(d.department_name))
+        ON REPLACE(REPLACE(LOWER(TRIM(s.department_raw_name)), '&', 'n'), '_', ' ')
+         = REPLACE(REPLACE(LOWER(TRIM(d.department_name)), '&', 'n'), '_', ' ')
+        OR (UPPER(TRIM(s.department_raw_name)) = 'IT_INFRA' AND LOWER(TRIM(d.department_name)) = 'it & infrastructure')
     WHERE s.employee_id IS NOT NULL
     ON CONFLICT DO NOTHING;
     GET DIAGNOSTICS v_emp_count = ROW_COUNT;
@@ -113,16 +119,18 @@ BEGIN
         w.employee_id,
         COALESCE(w.source_system, 'GENERAL'),
         'WORKLOAD',
-        core.safe_to_date(w.week_start),
+        core.safe_to_date(w.week_start::TEXT),
         SUM(w.hours_worked),
         COUNT(*)::INT
     FROM staging.stg_weekly_workload w
     INNER JOIN core.employees e ON e.employee_id = w.employee_id
-    WHERE w.week_start IS NOT NULL AND TRIM(w.week_start) <> ''
+    WHERE w.week_start IS NOT NULL
+      AND TRIM(w.week_start) <> ''
+      AND core.safe_to_date(w.week_start::TEXT) IS NOT NULL
     GROUP BY
         w.employee_id,
         COALESCE(w.source_system, 'GENERAL'),
-        core.safe_to_date(w.week_start)
+        core.safe_to_date(w.week_start::TEXT)
     ON CONFLICT DO NOTHING;
     GET DIAGNOSTICS v_summary_count = ROW_COUNT;
 
@@ -142,7 +150,8 @@ BEGIN
         COALESCE(core.safe_to_timestamp(w.ingested_at::TEXT), NOW())
     FROM staging.stg_weekly_workload w
     INNER JOIN core.employees e ON e.employee_id = w.employee_id::BIGINT
-    WHERE NOT EXISTS (
+    WHERE core.safe_to_date(w.week_start::TEXT) IS NOT NULL
+      AND NOT EXISTS (
         SELECT 1 FROM core.weekly_workload existing
         WHERE existing.employee_id = w.employee_id::BIGINT
           AND existing.week_start = core.safe_to_date(w.week_start::TEXT)
@@ -168,6 +177,7 @@ BEGIN
         COALESCE(core.safe_to_timestamp(a.ingested_at::TEXT), NOW())
     FROM staging.stg_absences a
     INNER JOIN core.employees e ON e.employee_id = a.employee_id::BIGINT
+    WHERE core.safe_to_date(a.absence_date::TEXT) IS NOT NULL
     ON CONFLICT DO NOTHING;
     GET DIAGNOSTICS v_absence_count = ROW_COUNT;
 
@@ -205,6 +215,8 @@ EXCEPTION WHEN OTHERS THEN
     RAISE NOTICE 'Batch 1 FAILED and rolled back: %', SQLERRM;
 END;
 $$;
+
+
 -- ============================================================================
 -- BATCH 2 : Week 53 Incremental
 -- ============================================================================
@@ -217,7 +229,7 @@ DECLARE
     v_workload_affected INTEGER := 0;
     v_total_affected    INTEGER := 0;
 BEGIN
-    -- 4.1 UPSERT Employees (dédoublonné par employee_id)
+    -- 4.1 UPSERT Employees (dédoublonné par employee_id + normalized department join)
     INSERT INTO core.employees (
         employee_id, first_name, last_name, email, department_id,
         seniority_level, contract_hours, vacation_days_taken,
@@ -237,7 +249,9 @@ BEGIN
         COALESCE(core.safe_to_timestamp(s.updated_at::TEXT), NOW())
     FROM staging.stg_employees_w53 s
     LEFT JOIN core.departments d
-        ON LOWER(TRIM(s.department_raw_name)) = LOWER(TRIM(d.department_name))
+        ON REPLACE(REPLACE(LOWER(TRIM(s.department_raw_name)), '&', 'n'), '_', ' ')
+         = REPLACE(REPLACE(LOWER(TRIM(d.department_name)), '&', 'n'), '_', ' ')
+        OR (UPPER(TRIM(s.department_raw_name)) = 'IT_INFRA' AND LOWER(TRIM(d.department_name)) = 'it & infrastructure')
     WHERE s.employee_id IS NOT NULL
     ORDER BY s.employee_id::BIGINT, COALESCE(core.safe_to_timestamp(s.updated_at::TEXT), NOW()) DESC
     ON CONFLICT (employee_id) DO UPDATE SET
@@ -271,6 +285,7 @@ BEGIN
         NOW()
     FROM staging.stg_absences_w53 a
     INNER JOIN core.employees e ON e.employee_id = a.employee_id::BIGINT
+    WHERE core.safe_to_date(a.absence_date::TEXT) IS NOT NULL
     ON CONFLICT DO NOTHING;
     GET DIAGNOSTICS v_abs_inserted = ROW_COUNT;
 
@@ -290,6 +305,7 @@ BEGIN
         NOW()
     FROM staging.stg_weekly_workload_w53 w
     INNER JOIN core.employees e ON e.employee_id = w.employee_id::BIGINT
+    WHERE core.safe_to_date(w.week_start::TEXT) IS NOT NULL
     ORDER BY w.employee_id::BIGINT, core.safe_to_date(w.week_start::TEXT), w.workload_id DESC
     ON CONFLICT (employee_id, week_start) DO UPDATE SET
         hours_worked   = EXCLUDED.hours_worked,
@@ -339,6 +355,7 @@ BEGIN
         NOW()
     FROM staging.stg_weekly_workload_w54 w
     INNER JOIN core.employees e ON e.employee_id = w.employee_id::BIGINT
+    WHERE core.safe_to_date(w.week_start::TEXT) IS NOT NULL
     ORDER BY w.employee_id::BIGINT, core.safe_to_date(w.week_start::TEXT), w.workload_id DESC
     ON CONFLICT (employee_id, week_start) DO UPDATE SET
         hours_worked   = EXCLUDED.hours_worked,
@@ -362,6 +379,30 @@ EXCEPTION WHEN OTHERS THEN
 END;
 $$;
 
+
+-- ============================================================================
+-- FIX EXISTING DATA: Correct R&D and IT_INFRA employees 
+-- ============================================================================
+UPDATE core.employees e
+SET department_id = d.department_id
+FROM staging.stg_employees s
+JOIN core.departments d
+    ON REPLACE(REPLACE(LOWER(TRIM(s.department_raw_name)), '&', 'n'), '_', ' ')
+     = REPLACE(REPLACE(LOWER(TRIM(d.department_name)), '&', 'n'), '_', ' ')
+    OR (UPPER(TRIM(s.department_raw_name)) = 'IT_INFRA' AND LOWER(TRIM(d.department_name)) = 'it & infrastructure')
+WHERE e.employee_id = s.employee_id::BIGINT
+  AND e.department_id = 1
+  AND d.department_id <> 1;
+
+
+-- ============================================================================
+-- EXECUTE & VERIFY
+-- ============================================================================
 CALL core.sp_load_batch1_initial();
 CALL core.sp_load_batch2_week53();
 CALL core.sp_load_batch3_week54();
+
+SELECT *
+FROM governance.pipeline_execution_logs
+ORDER BY executed_at DESC
+LIMIT 5;
