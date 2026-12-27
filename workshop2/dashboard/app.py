@@ -18,52 +18,164 @@ def load_view(view_name: str) -> pd.DataFrame:
 
 
 # ---------------- STYLE ----------------
-# Softer palette: the old near-navy ink (#0E2747) and deep blue (#12407A)
-# have been replaced with a lighter slate ink and brighter, airier blues.
-INK, MUTED, PAPER, SAND = "#24344E", "#64748B", "#F6F9FC", "#EEF3F9"
-RULE, GRID, TERRA = "#DCE6F1", "#E6EEF6", "#C05A44"
-BLUE, AZURE, SKY, CYAN = "#4A90D9", "#6FA8DC", "#A8C8EC", "#38B2AC"
-INDIGO = "#7C8CF0"
-PALETTE = [BLUE, CYAN, AZURE, INDIGO, SKY, "#94A3B8"]
-FONT = "'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif"
+INK, MUTED, PAPER = "#202D49", "#596780", "#F4F6FC"
+RULE, GRID, TERRA = "#DCE3F0", "#E4E9F4", "#D95D79"
+BLUE, AZURE, SKY, CYAN = "#5266C7", "#69A8D7", "#B8CDF5", "#E9AA62"
+INDIGO = "#8874C8"
+PALETTE = [BLUE, CYAN, INDIGO, AZURE, SKY, "#83B9B0"]
+FONT = "'Instrument Sans', system-ui, sans-serif"
+DISPLAY = "'Bricolage Grotesque', 'Instrument Sans', sans-serif"
 
 st.markdown(f"""
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
-.stApp, .stApp p, .stApp div, .stApp span, .stApp button, .stApp small {{font-family:{FONT};}}
-.stApp {{background:{PAPER}; color:{INK};}}
-header[data-testid="stHeader"] {{background:transparent;}}
-.block-container {{max-width:1280px; padding:2.2rem 1.4rem 3rem;}}
-.eyebrow {{display:block; font-size:.75rem; font-weight:600; letter-spacing:.14em;
-    text-transform:uppercase; color:{BLUE}; margin-bottom:.5rem;}}
-/* Sidebar removed entirely */
-section[data-testid="stSidebar"] {{display:none!important;}}
-[data-testid="stSidebarCollapsedControl"] {{display:none!important;}}
+@import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Instrument+Sans:wght@400;500;600&display=swap');
+
+.stApp, .stApp p, .stApp div, .stApp span, .stApp small {{
+    font-family:{FONT};
+}}
+
+.stApp {{
+    background-color:{PAPER};
+    background-image:none;
+    color:{INK};
+}}
+
+header[data-testid="stHeader"] {{display:none!important;}}
+
+[data-testid="stToolbar"], [data-testid="stDecoration"],
+[data-testid="stStatusWidget"], [data-testid="stMainMenu"],
+#MainMenu, .stDeployButton, [data-testid="stDeployButton"],
+footer {{display:none!important; visibility:hidden!important;}}
+
+section[data-testid="stSidebar"],
+[data-testid="stSidebarCollapsedControl"],
 [data-testid="stExpandSidebarButton"] {{display:none!important;}}
-.main-header {{font-size:2.8rem; font-weight:800; line-height:1.1; letter-spacing:-.02em; margin-bottom:.6rem;}}
-.sub-header {{font-size:1.05rem; color:{MUTED}; margin-bottom:1.8rem;}}
-.kpi {{box-sizing:border-box; min-height:172px; background:#fff; border:1px solid {RULE}; border-radius:18px;
-    padding:1.1rem 1.2rem; box-shadow:0 6px 18px rgba(74,144,217,.06);}}
-.kpi span {{display:block; font-size:.82rem; font-weight:600; color:{MUTED};}}
-.kpi b {{display:block; font-size:2.25rem; font-weight:800; letter-spacing:-.03em;}}
-.kpi.alert {{background:linear-gradient(160deg,#FFF8F5,#FDECE8); border-color:#F2CFC4;}}
-.kpi.alert b {{color:{TERRA};}}
-.section-title {{display:flex; align-items:center; gap:.8rem; font-size:2rem; font-weight:800;
-    margin:2rem 0 .6rem; padding-top:1.4rem; border-top:1px solid {RULE};}}
-.section-title span {{display:inline-flex; align-items:center; justify-content:center; width:2.4rem;
-    height:2.4rem; border-radius:999px; background:{INK}; color:#fff; font-size:.95rem;}}
-.chart-title {{font-size:.78rem; font-weight:600; letter-spacing:.08em; text-transform:uppercase; color:{MUTED};}}
-[class*="st-key-card_"] {{background:#fff; border-color:{RULE}; border-radius:16px;}}
-.big {{font-size:2rem!important; font-weight:800; margin:0;}}
-.mini {{display:flex; gap:.5rem; text-align:center;}}
-.mini div {{flex:1; background:{SAND}; border-radius:10px; padding:.6rem; font-size:.75rem;}}
-.mini b {{display:block; font-size:1.25rem;}}
+
+.block-container {{max-width:1250px; padding:2rem 1.5rem 4rem;}}
+
+/* Hero banner */
+.stApp .hero {{
+    display:grid; grid-template-columns:1.4fr 1fr;
+    gap:2rem; align-items:center;
+    background:linear-gradient(120deg,#253665,#4358A6 65%,#6579D4);
+    border-radius:24px; padding:2.6rem;
+    box-shadow:0 12px 28px rgba(51,68,135,.15);
+}}
+
+.stApp .hero * {{color:#F8FAFF;}}
+
+.stApp .hero h1 {{
+    font-family:{DISPLAY}; font-size:clamp(2rem,4vw,3.1rem);
+    line-height:1.12; letter-spacing:-.035em;
+    margin:.4rem 0 1rem; padding:0;
+}}
+
+.stApp .hero p {{font-size:1rem; line-height:1.6; opacity:.92; margin:0;}}
+.hero .eyebrow {{font-size:.75rem; font-weight:700; letter-spacing:.15em; color:#C7D4FF;}}
+
+.hero .metric-panel {{
+    background:rgba(255,255,255,.12);
+    border:1px solid rgba(255,255,255,.22);
+    border-radius:18px; padding:1.5rem;
+}}
+
+.hero .metric-value {{font-family:{DISPLAY}; font-size:3.4rem; font-weight:800; line-height:1.1;}}
+.hero .metric-label {{font-size:.95rem; font-weight:600; margin:.4rem 0 1rem;}}
+.hero .track {{height:12px; border-radius:20px; background:rgba(255,255,255,.22); overflow:hidden;}}
+.hero .fill {{height:100%; background:#FFCE91; border-radius:20px;}}
+.hero .metric-note {{font-size:.8rem; margin-top:.8rem; color:#DCE5FF; line-height:1.5;}}
+
+/* KPI cards */
+.stats {{display:flex; flex-wrap:wrap; gap:1rem; margin:1.4rem 0;}}
+
+.stats .stat {{
+    flex:1; min-width:160px; padding:1.3rem 1.4rem;
+    border:1px solid rgba(255,255,255,.85);
+    border-radius:20px;
+    box-shadow:0 8px 22px rgba(55,65,125,.09);
+    display:flex; align-items:center; gap:1rem;
+}}
+
+/* Same background for all three cards */
+.stats .stat-people,
+.stats .stat-hours,
+.stats .stat-overtime {{
+    background: linear-gradient(135deg, #F0F5FF 0%, #E8EFFF 50%, #EDE7FF 100%);
+}}
+
+/* Same icon style for all three cards */
+.stats .stat-icon {{
+    display:flex; align-items:center; justify-content:center;
+    width:52px; height:52px; flex-shrink:0;
+    border-radius:16px; color:white;
+    background:linear-gradient(145deg,#5266C7,#8874C8);
+    box-shadow:0 5px 14px rgba(82,102,199,.22);
+}}
+
+/* Same value color */
+.stApp .stats b {{
+    display:block; font-family:{DISPLAY}; font-size:2.3rem;
+    color:#4358A6; letter-spacing:-.03em; line-height:1.2;
+}}
+
+.stApp .stats span {{color:{MUTED}; font-size:.9rem;}}
+
+/* Section headings */
+.stApp .section-title {{
+    margin:3rem 0 1.1rem; display:flex;
+    align-items:center; gap:1rem; scroll-margin-top:90px;
+}}
+
+.stApp .section-number {{
+    display:flex; align-items:center; justify-content:center;
+    flex-shrink:0; width:3.2rem; height:3.2rem;
+    border-radius:15px;
+    background:linear-gradient(145deg,#5266C7,#8874C8);
+    color:white; font-family:{DISPLAY}; font-size:1.1rem;
+    font-weight:700; box-shadow:0 5px 14px rgba(82,102,199,.22);
+}}
+
+.stApp .section-title h2 {{
+    font-family:{DISPLAY}; font-size:1.8rem;
+    letter-spacing:-.025em; margin:0; padding:0;
+}}
+
+.stApp .section-title p {{color:{MUTED}; margin:.3rem 0 0;}}
+.stApp .chart-title {{font-family:{DISPLAY}; font-size:1.15rem; font-weight:700; color:{INK};}}
+
+[class*="st-key-card_"] {{
+    background:#FFFFFF; border:1px solid {RULE}!important;
+    border-radius:20px; padding:1.4rem;
+    box-shadow:0 4px 16px rgba(42,57,110,.04);
+}}
+
+.stApp .big {{font-family:{DISPLAY}; font-size:2.3rem!important; font-weight:800; color:{BLUE}; margin:0;}}
+
+.mini {{display:flex; gap:1rem; border-bottom:1px solid {RULE}; padding-bottom:.8rem;}}
+.mini div {{flex:1; font-size:.82rem; color:{MUTED};}}
+.stApp .mini b {{display:block; font-family:{DISPLAY}; font-size:1.7rem; color:{BLUE};}}
+
+@media(max-width:750px) {{
+    .stApp .hero {{grid-template-columns:1fr; padding:1.5rem; gap:1rem;}}
+    .block-container {{padding:2rem .8rem 3rem;}}
+}}
 </style>
 """, unsafe_allow_html=True)
 
 
-def section_title(num, text):
-    st.markdown(f'<div class="section-title"><span>{num}</span>{text}</div>', unsafe_allow_html=True)
+SECTIONS = {
+    "01": ("Who works here", "Headcount by department and seniority."),
+    "02": ("How heavy is the work", "Hours, overtime and remote days."),
+    "03": ("Who is away, and why", "Unplanned absence and how often it repeats."),
+    "04": ("How people are doing", "Survey answers on stress and support."),
+    "05": ("Can we trust the data", "Pipeline runs and rows rejected by quality rules."),
+    "06": ("What changes over time", "Trends, and how workload relates to stress."),
+}
+
+
+def section_title(num, _old_title):
+    heading, text = SECTIONS[num]
+    st.markdown(f'<div class="section-title" id="section-{num}"><span class="section-number">{num}</span><div><h2>{heading}</h2><p>{text}</p></div></div>', unsafe_allow_html=True)
 
 
 def card(key):
@@ -122,28 +234,47 @@ wellbeing = load_view("vw_kpi_department_wellbeing")
 
 avg_overtime = float(by_dimension(overtime, "overall").iloc[0]["avg_overtime_hours"])
 
-# ---------------- HEADER + KPI CARDS ----------------
-st.markdown('<div class="eyebrow">Executive briefing</div>'
-            '<div class="main-header">Workforce Pulse</div>'
-            '<div class="sub-header">HR analytics and burnout prevention, built on validated pipeline data.</div>',
-            unsafe_allow_html=True)
+# ---------------- HERO + KEY FIGURES ----------------
+pct = overload["sustained_overload_percentage"]
+pct = None if pd.isna(pct) else float(pct)
+count = int(overload["employees_with_sustained_overload"])
+complete = int(overload["employees_with_complete_data"])
+pct_label = "N/A" if pct is None else f"{pct:.1f}%"
+fill_width = 0 if pct is None else max(0, min(100, pct))
+st.markdown(
+    f'<div class="hero"><div><div class="eyebrow">WORKFORCE PULSE</div>'
+    f'<h1>Sustained workload overload</h1>'
+    f'<p>Employees who worked at least 5 hours above their contracted hours '
+    f'in each of the last four weeks.</p></div>'
+    f'<div class="metric-panel"><div class="metric-value">{pct_label}</div>'
+    f'<div class="metric-label">of employees with complete data</div>'
+    f'<div class="track"><div class="fill" style="width:{fill_width}%"></div></div>'
+    f'<div class="metric-note">{count:,} out of {complete:,} employees met the overload threshold.</div>'
+    f'</div></div>', unsafe_allow_html=True)
+def stat_icon(paths):
+    return (f'<svg width="26" height="26" viewBox="0 0 24 24" fill="none" '
+            f'stroke="currentColor" stroke-width="1.8" stroke-linecap="round" '
+            f'stroke-linejoin="round" aria-hidden="true">{paths}</svg>')
 
-kpis = [
-    ("Total Employees", f"{total_employees:,}"),
-    ("Average Weekly Working Hours", f"{avg_hours:.1f} h"),
-    ("Sustained Workload Overload",
-     "n/a" if pd.isna(overload['sustained_overload_percentage'])
-     else f"{float(overload['sustained_overload_percentage']):.1f}%"),
-    ("Average Weekly Overtime", f"{avg_overtime:.2f} h"),
-]
-for col, (label, value) in zip(st.columns(4, gap="medium"), kpis):
-    cls = "kpi alert" if label == "Sustained Workload Overload" else "kpi"
-    col.markdown(f'<div class="{cls}"><span>{label}</span><b>{value}</b></div>',
-                 unsafe_allow_html=True)
-st.caption(
-    f"Sustained overload: {int(overload['employees_with_sustained_overload']):,} of "
-    f"{int(overload['employees_with_complete_data']):,} employees with complete data were at least "
-    "5 h above contract in all four recorded weeks.")
+
+people_icon = stat_icon('<path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>'
+                        '<circle cx="10" cy="7" r="4"/><path d="M20 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>')
+hours_icon = stat_icon('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>')
+overtime_icon = stat_icon('<path d="M13 2 4 14h7l-1 8 10-13h-7l1-7z"/>')
+
+
+def stat_card(style, icon, value, label):
+    return (f'<div class="stat stat-{style}"><div class="stat-icon">{icon}</div>'
+            f'<div><b>{value}</b><span>{label}</span></div></div>')
+
+
+stats_html = (
+    stat_card("people", people_icon, f"{total_employees:,}", "active employees")
+    + stat_card("hours", hours_icon, f"{avg_hours:.1f} h", "average working week")
+    + stat_card("overtime", overtime_icon, f"{avg_overtime:.2f} h", "average weekly overtime")
+)
+st.markdown(f'<div class="stats">{stats_html}</div>', unsafe_allow_html=True)
+
 
 # ---------------- ROW 1 ----------------
 section_title("01", "Workforce")
@@ -164,7 +295,7 @@ with card("profile"):
         dept = dept.sort_values("employee_count", ascending=True)  # largest ends up on top
         fig = px.bar(dept, x="employee_count", y="category", orientation="h",
                      color="employee_count",
-                     color_continuous_scale=["#B9D2F0", BLUE],
+                     color_continuous_scale=[SKY, BLUE],
                      text="label")
         fig.update_traces(
             texttemplate="%{text}", textposition="outside", cliponaxis=False,
@@ -197,7 +328,7 @@ with card("workload"):
         fig = go.Figure()
         for name, values, color, text_color in [
             ("≥ 5h above contract", d["exceedance_percentage"].astype(float), BLUE, "#fff"),
-            ("Below threshold", 100 - d["exceedance_percentage"].astype(float), "#C7DFF5", INK),
+            ("Below threshold", 100 - d["exceedance_percentage"].astype(float), "#DDE6FA", INK),
         ]:
             fig.add_bar(name=name, x=values, y=d["category"], orientation="h",
                         marker_color=color, text=values, texttemplate="%{text:.1f}%",
@@ -217,19 +348,19 @@ with card("remote"):
         d = by_dimension(remote, "department")
         r = d["avg_remote_days"].astype(float).tolist()
         theta = d["category"].tolist()
-        fig = go.Figure(go.Scatterpolar(
-            r=r + r[:1], theta=theta + theta[:1], fill="toself",
-            fillcolor="rgba(74,144,217,0.18)",
-            line=dict(color=BLUE, width=2.5), marker=dict(color=BLUE, size=5),
-            hovertemplate="%{theta}: %{r:.2f} days<extra></extra>"))
-        fig.update_layout(polar=dict(bgcolor="rgba(0,0,0,0)",
-                                     radialaxis=dict(range=[0, max(r + [1]) * 1.2])))
-        show(fig, 260, side=60)  # room for department names
+        rd = by_dimension(remote, "department").astype({"avg_remote_days": float}).sort_values("avg_remote_days")
+        fig = px.bar(rd, x="avg_remote_days", y="category", orientation="h", text="avg_remote_days",
+                     color_discrete_sequence=[INDIGO])
+        fig.update_layout(xaxis_title=None, yaxis_title=None)
+        show(fig, 280, left=150)
 
 section_title("03", "Absence patterns")
 with card("absence"):
     title("Unplanned Absence Reasons", "absence")
-    donut(absence, "absence_reason", "absence_records", "Records", 260)
+    fig = px.bar(absence.iloc[::-1], x="absence_records", y="absence_reason", orientation="h",
+                 text="absence_records", color_discrete_sequence=[BLUE])
+    fig.update_layout(xaxis_title=None, yaxis_title=None)
+    show(fig, 300, left=170)
 
 with card("repeat"):
     title("Repeat Unplanned Absences")
@@ -248,7 +379,7 @@ with card("repeat"):
     d = d.sort_values("employee_count", ascending=True)
     fig = px.bar(d, x="employee_count", y="category", orientation="h",
                  color="employee_count",
-                 color_continuous_scale=["#BFE3DF", CYAN],
+                 color_continuous_scale=[SKY, CYAN],
                  text="label")
     fig.update_traces(
         texttemplate="%{text}", textposition="outside", cliponaxis=False,
@@ -316,7 +447,7 @@ with card("matrix"):
         score = (values - values.mean()) / std * sign if std > 0 else values * 0
         z[label] = score.values
     fig = px.imshow(z, aspect="auto", zmin=-2, zmax=2,
-                    color_continuous_scale=[TERRA, "#F1F5F9", BLUE])
+                    color_continuous_scale=[TERRA, "#F4F6FC", BLUE])
     fig.update_traces(xgap=2, ygap=3,
                       hovertemplate="%{y}, %{x}: %{z:.2f}<extra></extra>")
     fig.update_layout(xaxis=dict(side="top", title=None), yaxis_title=None,
