@@ -166,10 +166,10 @@ section[data-testid="stSidebar"],
 SECTIONS = {
     "01": ("Who works here", "Headcount by department and seniority."),
     "02": ("How heavy is the work", "Hours, overtime and remote days."),
-    "03": ("Who is away, and why", "Unplanned absence and how often it repeats."),
+    "03": ("Who is away, and recorded reasons", "Unplanned absence and how often it repeats."),
     "04": ("How people are doing", "Survey answers on stress and support."),
     "05": ("Can we trust the data", "Pipeline runs and rows rejected by quality rules."),
-    "06": ("What changes over time", "Trends, and how workload relates to stress."),
+    "06": ("What changes over time", "Trends, and how stress differs by working hours."),
 }
 
 
@@ -535,3 +535,6 @@ with card("stress_level"):
         fig.update_layout(xaxis_title=None, yaxis_title="Average stress", yaxis_range=[0, 10])
         show(fig, 360, left=60)
         st.caption("Average Q4 2025 stress by average weekly hours. Association, not causation.")
+
+st.caption("Synthetic data with designed relationships, for demonstration only. "
+           "Associations shown here do not prove cause.")

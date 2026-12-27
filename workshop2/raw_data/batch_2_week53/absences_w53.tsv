@@ -1,54 +1,138 @@
 absence_id	employee_id	absence_type	reason	absence_date	duration_days	medical_certificate	source_system
-ABS-53-00101	101	Unplanned	Stress / fatigue	01-09-2026	1	No	LeavePortal
-ABS-53-00107	107	Planned	Stress / fatigue	01-05-2026	1	No	LeavePortal
-ABS-53-00140	140	Unplanned	Illness	01-08-2026	1	No	LeavePortal
-ABS-53-00170	170	Unplanned	Transport issue	01-08-2026	1	No	LeavePortal
-ABS-53-00229	229	Planned	Family emergency	07/01/2026	1	Yes	LeavePortal
-ABS-53-00244	244	Planned	Annual leave	06/01/2026	1	Yes	LeavePortal
-ABS-53-00258	258	Planned	Medical consultation	2026-01-09	1	Yes	LeavePortal
-ABS-53-00269	269	Planned	Family emergency	01-05-2026	1	Yes	LeavePortal
-ABS-53-00286	286	Unplanned	Annual leave	05/01/2026	1	No	LeavePortal
-ABS-53-00397	397	Planned	Stress / fatigue	05/01/2026	1	No	LeavePortal
-ABS-53-00427	427	Unplanned	Stress / fatigue	09/01/2026	1	Yes	LeavePortal
-ABS-53-00430	430	Planned	Family emergency	09/01/2026	1	No	LeavePortal
-ABS-53-00483	483	Planned	Annual leave	2026-01-09	1	Yes	LeavePortal
-ABS-53-00529	529	Planned	Transport issue	05/01/2026	1	No	LeavePortal
-ABS-53-00548	548	Unplanned	Transport issue	01-08-2026	1	Yes	LeavePortal
-ABS-53-00572	572	Unplanned	Medical consultation	01-08-2026	1	No	LeavePortal
-ABS-53-00650	650	Planned	Stress / fatigue	01-07-2026	1	Yes	LeavePortal
-ABS-53-00794	794	Unplanned	Transport issue	01-09-2026	1	No	LeavePortal
-ABS-53-00913	913	Unplanned	Illness	06/01/2026	1	Yes	LeavePortal
-ABS-53-00921	921	Planned	Stress / fatigue	2026-01-06	1	Yes	LeavePortal
-ABS-53-00930	930	Unplanned	Transport issue	2026-01-06	1	Yes	LeavePortal
-ABS-53-00934	934	Planned	Stress / fatigue	09/01/2026	1	No	LeavePortal
-ABS-53-00937	937	Planned	Annual leave	08/01/2026	1	Yes	LeavePortal
-ABS-53-00968	968	Unplanned	Annual leave	01-06-2026	1	Yes	LeavePortal
-ABS-53-01017	1017	Unplanned	Medical consultation	2026-01-06	1	Yes	LeavePortal
-ABS-53-01034	1034	Unplanned	Annual leave	01-05-2026	1	No	LeavePortal
-ABS-53-01103	1103	Unplanned	Illness	01-08-2026	1	Yes	LeavePortal
-ABS-53-01195	1195	Planned	Annual leave	06/01/2026	1	Yes	LeavePortal
-ABS-53-01217	1217	Planned	Annual leave	01-06-2026	1	Yes	LeavePortal
-ABS-53-01229	1229	Unplanned	Annual leave	01-06-2026	1	No	LeavePortal
-ABS-53-01244	1244	Planned	Medical consultation	01-07-2026	1	No	LeavePortal
-ABS-53-01247	1247	Unplanned	Transport issue	01-07-2026	1	Yes	LeavePortal
-ABS-53-01266	1266	Unplanned	Medical consultation	2026-01-09	1	No	LeavePortal
-ABS-53-01280	1280	Planned	Family emergency	01-05-2026	1	No	LeavePortal
-ABS-53-01335	1335	Unplanned	Family emergency	2026-01-06	1	No	LeavePortal
-ABS-53-01423	1423	Unplanned	Stress / fatigue	07/01/2026	1	No	LeavePortal
-ABS-53-01454	1454	Unplanned	Annual leave	01-07-2026	1	Yes	LeavePortal
-ABS-53-01475	1475	Unplanned	Medical consultation	01-08-2026	1	Yes	LeavePortal
-ABS-53-01537	1537	Planned	Annual leave	08/01/2026	1	Yes	LeavePortal
-ABS-53-01541	1541	Planned	Medical consultation	01-05-2026	1	Yes	LeavePortal
-ABS-53-01568	1568	Planned	Illness	01-06-2026	1	No	LeavePortal
-ABS-53-01570	1570	Unplanned	Illness	05/01/2026	1	No	LeavePortal
-ABS-53-01578	1578	Planned	Annual leave	2026-01-09	1	No	LeavePortal
-ABS-53-01579	1579	Unplanned	Transport issue	07/01/2026	1	Yes	LeavePortal
-ABS-53-01586	1586	Planned	Illness	01-09-2026	1	Yes	LeavePortal
-ABS-53-01596	1596	Unplanned	Stress / fatigue	2026-01-07	1	No	LeavePortal
-ABS-53-01612	1612	Planned	Illness	07/01/2026	1	Yes	LeavePortal
-ABS-53-01676	1676	Unplanned	Family emergency	01-05-2026	1	No	LeavePortal
-ABS-53-01686	1686	Planned	Transport issue	2026-01-07	1	No	LeavePortal
-ABS-53-01733	1733	Unplanned	Annual leave	01-09-2026	1	Yes	LeavePortal
-ABS-53-01781	1781	Planned	Annual leave	01-07-2026	1	No	LeavePortal
-ABS-53-01834	1834	Unplanned	Annual leave	06/01/2026	1	Yes	LeavePortal
-ABS-53-01929	1929	Planned	Family emergency	2026-01-07	1	No	LeavePortal
+ABS-53-00004	4	Planned	Annual leave	07/01/2026	1	No	LeavePortal
+ABS-53-00016	16	Unplanned	Transport issue	09/01/2026	1	Yes	LeavePortal
+ABS-53-00027	27	Planned	Annual leave	2026-01-05	1	No	LeavePortal
+ABS-53-00031	31	Planned	Medical consultation	09/01/2026	1	No	LeavePortal
+ABS-53-00035	35	Planned	Annual leave	01-08-2026	1	No	LeavePortal
+ABS-53-00042	42	Planned	Annual leave	2026-01-08	1	No	LeavePortal
+ABS-53-00064	64	Unplanned	Stress / fatigue	06/01/2026	1	Yes	LeavePortal
+ABS-53-00068	68	Unplanned	Transport issue	01-07-2026	1	Yes	LeavePortal
+ABS-53-00095	95	Unplanned	Stress / fatigue	01-08-2026	1	Yes	LeavePortal
+ABS-53-00102	102	Unplanned	Illness	2026-01-06	1	Yes	LeavePortal
+ABS-53-00108	108	Planned	Annual leave	2026-01-05	1	Yes	LeavePortal
+ABS-53-00123	123	Planned	Annual leave	2026-01-06	1	No	LeavePortal
+ABS-53-00132	132	Unplanned	Stress / fatigue	2026-01-09	1	No	LeavePortal
+ABS-53-00164	164	Unplanned	Stress / fatigue	01-05-2026	1	Yes	LeavePortal
+ABS-53-00183	183	Unplanned	Stress / fatigue	2026-01-06	1	No	LeavePortal
+ABS-53-00184	184	Planned	Annual leave	09/01/2026	1	Yes	LeavePortal
+ABS-53-00209	209	Planned	Annual leave	01-07-2026	1	Yes	LeavePortal
+ABS-53-00226	226	Planned	Annual leave	07/01/2026	1	No	LeavePortal
+ABS-53-00266	266	Planned	Annual leave	01-05-2026	1	No	LeavePortal
+ABS-53-00280	280	Planned	Annual leave	07/01/2026	1	No	LeavePortal
+ABS-53-00281	281	Unplanned	Stress / fatigue	01-08-2026	1	No	LeavePortal
+ABS-53-00297	297	Planned	Annual leave	2026-01-06	1	No	LeavePortal
+ABS-53-00326	326	Unplanned	Transport issue	01-08-2026	1	Yes	LeavePortal
+ABS-53-00338	338	Unplanned	Stress / fatigue	01-09-2026	1	Yes	LeavePortal
+ABS-53-00339	339	Unplanned	Illness	2026-01-06	1	Yes	LeavePortal
+ABS-53-00340	340	Unplanned	Family emergency	09/01/2026	1	No	LeavePortal
+ABS-53-00356	356	Unplanned	Illness	01-05-2026	1	Yes	LeavePortal
+ABS-53-00368	368	Planned	Annual leave	01-06-2026	1	Yes	LeavePortal
+ABS-53-00384	384	Unplanned	Stress / fatigue	2026-01-07	1	No	LeavePortal
+ABS-53-00394	394	Unplanned	Family emergency	07/01/2026	1	Yes	LeavePortal
+ABS-53-00433	433	Planned	Annual leave	07/01/2026	1	No	LeavePortal
+ABS-53-00439	439	Unplanned	Family emergency	06/01/2026	1	Yes	LeavePortal
+ABS-53-00443	443	Unplanned	Illness	01-05-2026	1	Yes	LeavePortal
+ABS-53-00450	450	Planned	Annual leave	2026-01-07	1	Yes	LeavePortal
+ABS-53-00458	458	Unplanned	Illness	01-05-2026	1	No	LeavePortal
+ABS-53-00461	461	Planned	Annual leave	01-06-2026	1	Yes	LeavePortal
+ABS-53-00462	462	Unplanned	Stress / fatigue	2026-01-05	1	Yes	LeavePortal
+ABS-53-00483	483	Unplanned	Stress / fatigue	2026-01-08	1	No	LeavePortal
+ABS-53-00495	495	Unplanned	Illness	2026-01-08	1	No	LeavePortal
+ABS-53-00530	530	Unplanned	Stress / fatigue	01-09-2026	1	No	LeavePortal
+ABS-53-00553	553	Planned	Annual leave	05/01/2026	1	Yes	LeavePortal
+ABS-53-00573	573	Unplanned	Illness	2026-01-05	1	No	LeavePortal
+ABS-53-00576	576	Planned	Annual leave	2026-01-06	1	No	LeavePortal
+ABS-53-00579	579	Unplanned	Illness	2026-01-07	1	Yes	LeavePortal
+ABS-53-00604	604	Unplanned	Illness	06/01/2026	1	No	LeavePortal
+ABS-53-00629	629	Unplanned	Stress / fatigue	01-07-2026	1	No	LeavePortal
+ABS-53-00669	669	Planned	Medical consultation	2026-01-09	1	No	LeavePortal
+ABS-53-00702	702	Planned	Annual leave	2026-01-08	1	No	LeavePortal
+ABS-53-00723	723	Planned	Annual leave	2026-01-09	1	Yes	LeavePortal
+ABS-53-00739	739	Unplanned	Stress / fatigue	06/01/2026	1	Yes	LeavePortal
+ABS-53-00765	765	Planned	Annual leave	2026-01-08	1	No	LeavePortal
+ABS-53-00784	784	Planned	Annual leave	07/01/2026	1	Yes	LeavePortal
+ABS-53-00795	795	Planned	Annual leave	2026-01-08	1	No	LeavePortal
+ABS-53-00797	797	Planned	Annual leave	01-08-2026	1	Yes	LeavePortal
+ABS-53-00804	804	Planned	Annual leave	2026-01-08	1	Yes	LeavePortal
+ABS-53-00815	815	Planned	Annual leave	01-07-2026	1	No	LeavePortal
+ABS-53-00867	867	Planned	Annual leave	2026-01-07	1	Yes	LeavePortal
+ABS-53-00872	872	Unplanned	Illness	01-08-2026	1	No	LeavePortal
+ABS-53-00881	881	Unplanned	Stress / fatigue	01-08-2026	1	Yes	LeavePortal
+ABS-53-00884	884	Unplanned	Stress / fatigue	01-06-2026	1	Yes	LeavePortal
+ABS-53-00890	890	Planned	Annual leave	01-08-2026	1	No	LeavePortal
+ABS-53-00899	899	Planned	Annual leave	01-05-2026	1	No	LeavePortal
+ABS-53-00900	900	Planned	Annual leave	2026-01-06	1	No	LeavePortal
+ABS-53-00924	924	Unplanned	Illness	2026-01-09	1	Yes	LeavePortal
+ABS-53-00944	944	Planned	Annual leave	01-07-2026	1	No	LeavePortal
+ABS-53-01049	1049	Unplanned	Illness	01-06-2026	1	Yes	LeavePortal
+ABS-53-01051	1051	Planned	Annual leave	07/01/2026	1	Yes	LeavePortal
+ABS-53-01054	1054	Unplanned	Family emergency	08/01/2026	1	Yes	LeavePortal
+ABS-53-01067	1067	Planned	Annual leave	01-07-2026	1	Yes	LeavePortal
+ABS-53-01082	1082	Unplanned	Illness	01-09-2026	1	Yes	LeavePortal
+ABS-53-01091	1091	Planned	Annual leave	01-06-2026	1	Yes	LeavePortal
+ABS-53-01096	1096	Unplanned	Family emergency	08/01/2026	1	Yes	LeavePortal
+ABS-53-01127	1127	Unplanned	Illness	01-06-2026	1	No	LeavePortal
+ABS-53-01135	1135	Planned	Annual leave	05/01/2026	1	Yes	LeavePortal
+ABS-53-01151	1151	Planned	Annual leave	01-09-2026	1	No	LeavePortal
+ABS-53-01155	1155	Planned	Annual leave	2026-01-06	1	Yes	LeavePortal
+ABS-53-01186	1186	Unplanned	Transport issue	07/01/2026	1	No	LeavePortal
+ABS-53-01195	1195	Planned	Annual leave	07/01/2026	1	No	LeavePortal
+ABS-53-01208	1208	Planned	Annual leave	01-07-2026	1	Yes	LeavePortal
+ABS-53-01243	1243	Planned	Medical consultation	09/01/2026	1	Yes	LeavePortal
+ABS-53-01255	1255	Unplanned	Illness	09/01/2026	1	No	LeavePortal
+ABS-53-01289	1289	Unplanned	Illness	01-05-2026	1	No	LeavePortal
+ABS-53-01298	1298	Planned	Annual leave	01-08-2026	1	Yes	LeavePortal
+ABS-53-01301	1301	Unplanned	Stress / fatigue	01-05-2026	1	Yes	LeavePortal
+ABS-53-01304	1304	Planned	Annual leave	01-08-2026	1	No	LeavePortal
+ABS-53-01305	1305	Unplanned	Stress / fatigue	2026-01-09	1	No	LeavePortal
+ABS-53-01308	1308	Planned	Annual leave	2026-01-06	1	No	LeavePortal
+ABS-53-01314	1314	Unplanned	Illness	2026-01-06	1	No	LeavePortal
+ABS-53-01316	1316	Planned	Annual leave	01-06-2026	1	Yes	LeavePortal
+ABS-53-01317	1317	Planned	Medical consultation	2026-01-07	1	No	LeavePortal
+ABS-53-01358	1358	Planned	Annual leave	01-07-2026	1	Yes	LeavePortal
+ABS-53-01366	1366	Planned	Annual leave	08/01/2026	1	No	LeavePortal
+ABS-53-01373	1373	Unplanned	Illness	01-08-2026	1	Yes	LeavePortal
+ABS-53-01406	1406	Planned	Annual leave	01-05-2026	1	No	LeavePortal
+ABS-53-01437	1437	Unplanned	Illness	2026-01-05	1	Yes	LeavePortal
+ABS-53-01450	1450	Unplanned	Illness	08/01/2026	1	No	LeavePortal
+ABS-53-01461	1461	Planned	Annual leave	2026-01-08	1	No	LeavePortal
+ABS-53-01476	1476	Unplanned	Stress / fatigue	2026-01-05	1	No	LeavePortal
+ABS-53-01492	1492	Unplanned	Stress / fatigue	09/01/2026	1	No	LeavePortal
+ABS-53-01498	1498	Planned	Medical consultation	07/01/2026	1	No	LeavePortal
+ABS-53-01499	1499	Planned	Annual leave	01-08-2026	1	Yes	LeavePortal
+ABS-53-01523	1523	Planned	Medical consultation	01-08-2026	1	No	LeavePortal
+ABS-53-01532	1532	Unplanned	Stress / fatigue	01-07-2026	1	No	LeavePortal
+ABS-53-01537	1537	Unplanned	Family emergency	08/01/2026	1	Yes	LeavePortal
+ABS-53-01542	1542	Unplanned	Stress / fatigue	2026-01-07	1	Yes	LeavePortal
+ABS-53-01554	1554	Unplanned	Stress / fatigue	2026-01-08	1	Yes	LeavePortal
+ABS-53-01571	1571	Unplanned	Family emergency	01-09-2026	1	No	LeavePortal
+ABS-53-01583	1583	Unplanned	Stress / fatigue	01-08-2026	1	Yes	LeavePortal
+ABS-53-01595	1595	Planned	Annual leave	01-09-2026	1	No	LeavePortal
+ABS-53-01597	1597	Planned	Medical consultation	09/01/2026	1	No	LeavePortal
+ABS-53-01608	1608	Planned	Annual leave	2026-01-09	1	No	LeavePortal
+ABS-53-01609	1609	Planned	Medical consultation	06/01/2026	1	Yes	LeavePortal
+ABS-53-01623	1623	Unplanned	Transport issue	2026-01-05	1	Yes	LeavePortal
+ABS-53-01628	1628	Planned	Annual leave	01-09-2026	1	No	LeavePortal
+ABS-53-01631	1631	Planned	Annual leave	01-05-2026	1	Yes	LeavePortal
+ABS-53-01633	1633	Unplanned	Stress / fatigue	09/01/2026	1	No	LeavePortal
+ABS-53-01645	1645	Unplanned	Family emergency	05/01/2026	1	No	LeavePortal
+ABS-53-01647	1647	Planned	Medical consultation	2026-01-07	1	Yes	LeavePortal
+ABS-53-01648	1648	Unplanned	Stress / fatigue	06/01/2026	1	No	LeavePortal
+ABS-53-01660	1660	Planned	Annual leave	08/01/2026	1	Yes	LeavePortal
+ABS-53-01684	1684	Unplanned	Transport issue	08/01/2026	1	No	LeavePortal
+ABS-53-01740	1740	Unplanned	Illness	2026-01-06	1	No	LeavePortal
+ABS-53-01757	1757	Planned	Annual leave	01-08-2026	1	Yes	LeavePortal
+ABS-53-01823	1823	Planned	Annual leave	01-09-2026	1	Yes	LeavePortal
+ABS-53-01826	1826	Planned	Annual leave	01-06-2026	1	Yes	LeavePortal
+ABS-53-01830	1830	Planned	Annual leave	2026-01-08	1	No	LeavePortal
+ABS-53-01833	1833	Unplanned	Stress / fatigue	2026-01-05	1	Yes	LeavePortal
+ABS-53-01884	1884	Unplanned	Illness	2026-01-09	1	Yes	LeavePortal
+ABS-53-01933	1933	Unplanned	Illness	06/01/2026	1	Yes	LeavePortal
+ABS-53-01953	1953	Planned	Annual leave	2026-01-07	1	Yes	LeavePortal
+ABS-53-01973	1973	Planned	Annual leave	01-06-2026	1	No	LeavePortal
+ABS-53-01977	1977	Planned	Annual leave	2026-01-07	1	Yes	LeavePortal
+ABS-53-01983	1983	Planned	Annual leave	2026-01-07	1	Yes	LeavePortal
+ABS-53-01984	1984	Unplanned	Illness	05/01/2026	1	Yes	LeavePortal
+ABS-53-02002	2002	Planned	Annual leave	06/01/2026	1	No	LeavePortal
+ABS-53-02013	2013	Planned	Annual leave	2026-01-06	1	Yes	LeavePortal
+ABS-53-02024	2024	Unplanned	Illness	01-07-2026	1	Yes	LeavePortal
