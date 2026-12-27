@@ -359,3 +359,48 @@ with card("health"):
 
     st.caption("All logged runs, including reruns. Quarantine covers only rows "
                "checked in KNIME (batch 1).")
+
+
+# ---------------- TRENDS AND WORKLOAD LINKS ----------------
+weekly = load_view("vw_extra_weekly_hours").sort_values("week_start")
+monthly = load_view("vw_extra_monthly_absence").sort_values("month")
+scores = load_view("vw_extra_stress_scores").sort_values("stress_score")
+bands = load_view("vw_extra_workload_stress").sort_values("hours_band")
+
+section_title("06", "Trends &amp; workload links")
+
+with card("trend_hours"):
+    title("Average weekly working hours over time")
+    fig = px.line(weekly.astype({"avg_hours": float}), x="week_start", y="avg_hours",
+                  color_discrete_sequence=[BLUE])
+    fig.update_layout(xaxis_title=None, yaxis_title="Hours")
+    show(fig, 300, left=60)
+
+with card("trend_absence"):
+    title("Planned vs unplanned absence by month")
+    fig = px.bar(monthly.astype({"days": float}), x="month", y="days", color="absence_type",
+                 color_discrete_map={"Planned": SKY, "Unplanned": INDIGO})
+    fig.update_layout(xaxis_title=None, yaxis_title="Absence days",
+                      legend=dict(orientation="h", y=1.1, title=None))
+    show(fig, 320, legend=True, left=60)
+    st.caption("The first and last months may be incomplete.")
+
+with card("stress_level"):
+    c1, c2 = st.columns(2, gap="large")
+    with c1:
+        title("High-stress prevalence")
+        total = scores["responses"].sum()
+        high = scores.loc[scores["stress_score"] >= 7, "responses"].sum()
+        big(f"{100 * high / total:.1f}%" if total else "n/a",
+            "Q4 2025 respondents with stress of 7 or more")
+        fig = px.bar(scores, x="stress_score", y="responses", color_discrete_sequence=[BLUE])
+        fig.update_layout(xaxis_title="Stress score", yaxis_title=None, xaxis_dtick=1)
+        show(fig, 280)
+    with c2:
+        title("Workload vs stress")
+        d = bands.astype({"avg_stress": float})
+        fig = px.bar(d, x="hours_band", y="avg_stress", text="avg_stress",
+                     hover_data=["employees"], color_discrete_sequence=[BLUE])
+        fig.update_layout(xaxis_title=None, yaxis_title="Average stress", yaxis_range=[0, 10])
+        show(fig, 360, left=60)
+        st.caption("Average Q4 2025 stress by average weekly hours. Association, not causation.")

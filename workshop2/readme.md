@@ -38,7 +38,7 @@ workshop2/
 ├── scripts/
 │   ├── schema_postgres/schema_postgres.sql
 │   ├── 04_stored_procedures_and_logging.sql
-│   ├── kpis/                    # Views.sql, data_health_governance.sql
+│   ├── kpis/                    # Views.sql, data_health_governance.sql, extra_views.sql
 │   └── scripts_load_batches_only_sql/   # reference only
 └── evidence.md
 ```
@@ -101,9 +101,10 @@ psql -h localhost -U postgres -d workshop2 -c "SELECT MIN(week_start), MAX(week_
 ```
 psql -h localhost -U postgres -d workshop2 -f scripts/kpis/Views.sql
 psql -h localhost -U postgres -d workshop2 -f scripts/kpis/data_health_governance.sql
+psql -h localhost -U postgres -d workshop2 -f scripts/kpis/extra_views.sql
 ```
 
-Run `Views.sql` first: it creates the `analytics` schema.
+Run `Views.sql` first: it creates the `analytics` schema. `extra_views.sql` adds the views for trends and workload links.
 
 ## 5. Airflow (orchestration)
 
@@ -159,6 +160,7 @@ The dashboard shows:
 - Absenteeism: unplanned absence reasons, repeated absences.
 - Wellbeing: stress vs manager support, department wellbeing matrix.
 - Data health: pipeline success rate, failed runs, quarantined rows.
+- Trends and workload links: weekly working hours over time, planned vs unplanned absence by month, high-stress prevalence, workload vs stress.
 
 ## 7. Data quality and governance
 
