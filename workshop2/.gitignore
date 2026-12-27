@@ -16,3 +16,4 @@ airflow/.env
 
 # Airflow generated files
 airflow/logs/
+.streamlit/secrets.toml

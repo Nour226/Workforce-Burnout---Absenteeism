@@ -18,7 +18,7 @@ BEGIN
     ELSIF p_value ~ '^\d{2}/\d{2}/\d{4}' THEN
         RETURN TO_DATE(SUBSTRING(p_value FROM 1 FOR 10), 'DD/MM/YYYY');
     ELSIF p_value ~ '^\d{2}-\d{2}-\d{4}' THEN
-        RETURN TO_DATE(SUBSTRING(p_value FROM 1 FOR 10), 'DD-MM-YYYY');
+        RETURN TO_DATE(SUBSTRING(p_value FROM 1 FOR 10), 'MM-DD-YYYY');
     END IF;
     RETURN NULL;
 EXCEPTION WHEN OTHERS THEN
@@ -398,6 +398,11 @@ WHERE e.employee_id = s.employee_id::BIGINT
 -- ============================================================================
 -- EXECUTE & VERIFY
 -- ============================================================================
+-- Standardize the department label
+UPDATE core.departments
+SET department_name = 'R&D'
+WHERE department_name = 'RnD';
+
 CALL core.sp_load_batch1_initial();
 CALL core.sp_load_batch2_week53();
 CALL core.sp_load_batch3_week54();

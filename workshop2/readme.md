@@ -126,7 +126,9 @@ Open `http://localhost:8080` (default login `airflow` / `airflow`) and add a Pos
 
 DAG tasks, in order:
 
-`verify_staging_ready` → `call_sp_load_batch1_initial` → `call_sp_load_batch2_week53` → `call_sp_load_batch3_week54` → `audit_pipeline_logs_and_quarantine`
+`verify_staging_ready` → `call_sp_load_batch1_initial` → `check_batch1` → `call_sp_load_batch2_week53` → `check_batch2` → `call_sp_load_batch3_week54` → `check_batch3` → `audit_pipeline_logs_and_quarantine`
+
+The procedures log errors instead of raising them, so each `check_batch` task reads the latest log status and fails the DAG if it is not `SUCCESS`.
 
 KNIME is **not** part of the DAG: run it first (step 4.2).
 
