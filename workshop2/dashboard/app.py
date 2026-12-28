@@ -169,6 +169,7 @@ SECTIONS = {
     "03": ("Who is away, and recorded reasons", "Unplanned absence and how often it repeats."),
     "04": ("How people are doing", "Survey answers on stress and support."),
     "05": ("Can we trust the data", "Pipeline runs and rows rejected by quality rules."),
+    "07": ("What goes together", "Workload, stress, satisfaction and absence, employee by employee, 2025."),
     "06": ("What changes over time", "Trends, and how stress differs by working hours."),
 }
 
@@ -535,6 +536,52 @@ with card("stress_level"):
         fig.update_layout(xaxis_title=None, yaxis_title="Average stress", yaxis_range=[0, 10])
         show(fig, 360, left=60)
         st.caption("Average Q4 2025 stress by average weekly hours. Association, not causation.")
+
+# ---------------- WHAT GOES TOGETHER ----------------
+prof = load_view("vw_link_employee_profile").astype(
+    {"overload_share": float, "stress": float, "satisfaction": float, "support": float, "unplanned": float})
+prof["workload_group"] = pd.cut(prof["overload_share"], [-1, .25, .5, .75, 1],
+                                labels=["Rarely", "Sometimes", "Often", "Almost always"])
+prof["stress_group"] = pd.cut(prof["stress"], [0, 3, 5, 7, 10], labels=["1 to 3", "3 to 5", "5 to 7", "7 to 10"])
+
+
+def link_bar(d, x, y, color, x_title, y_title):
+    fig = px.bar(d, x=x, y=y, text=y, color_discrete_sequence=[color])
+    fig.update_traces(texttemplate="%{text:.2f}")
+    fig.update_layout(xaxis_title=x_title, yaxis_title=y_title)
+    show(fig, 320, left=60)
+
+
+section_title("07", "What goes together")
+by_load = prof.groupby("workload_group", observed=True)[["stress", "satisfaction", "unplanned"]].mean().reset_index()
+
+with card("link_load"):
+    title("How often people are overloaded (share of weeks 5 h or more above contract)")
+    c1, c2 = st.columns(2, gap="large")
+    with c1:
+        st.caption("Average stress")
+        link_bar(by_load, "workload_group", "stress", BLUE, "Overloaded", None)
+    with c2:
+        st.caption("Unplanned absences per employee")
+        link_bar(by_load, "workload_group", "unplanned", INDIGO, "Overloaded", None)
+
+with card("link_stress"):
+    title("Unplanned absences by stress level")
+    d = prof.groupby("stress_group", observed=True)["unplanned"].mean().reset_index()
+    link_bar(d, "stress_group", "unplanned", BLUE, "Average stress score", "Absences per employee")
+
+with card("link_department"):
+    title("Low satisfaction and low manager support by department")
+    d = (prof.assign(**{"Low satisfaction": (prof["satisfaction"] <= 4) * 100,
+                        "Low manager support": (prof["support"] <= 4) * 100})
+         .groupby("department_name")[["Low satisfaction", "Low manager support"]].mean()
+         .sort_values("Low satisfaction").reset_index())
+    fig = px.bar(d, x=["Low satisfaction", "Low manager support"], y="department_name",
+                 orientation="h", barmode="group", color_discrete_sequence=[BLUE, INDIGO])
+    fig.update_layout(xaxis_title="% of employees with a yearly average of 4 or less", yaxis_title=None,
+                      legend=dict(orientation="h", y=1.1, title=None))
+    show(fig, 380, legend=True, left=170)
+    st.caption("Synthetic data. These are associations, not proof of cause.")
 
 st.caption("Synthetic data with designed relationships, for demonstration only. "
            "Associations shown here do not prove cause.")
