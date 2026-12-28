@@ -38,7 +38,7 @@ workshop2/
 ├── scripts/
 │   ├── schema_postgres/schema_postgres.sql
 │   ├── 04_stored_procedures_and_logging.sql
-│   ├── kpis/                    # Views.sql, data_health_governance.sql, extra_views.sql
+│   ├── kpis/     # Views.sql, data_health_governance.sql, extra_views.sql,employee_profile_views,analytics_views
 │   └── scripts_load_batches_only_sql/   # reference only
 └── evidence.md
 ```
@@ -102,9 +102,10 @@ psql -h localhost -U postgres -d workshop2 -c "SELECT MIN(week_start), MAX(week_
 psql -h localhost -U postgres -d workshop2 -f scripts/kpis/Views.sql
 psql -h localhost -U postgres -d workshop2 -f scripts/kpis/data_health_governance.sql
 psql -h localhost -U postgres -d workshop2 -f scripts/kpis/extra_views.sql
+psql -h localhost -U postgres -d workshop2 -f scripts/kpis/employee_profile_views.sql
+psql -h localhost -U postgres -d workshop2 -f scripts/kpis/analytics_views.sql
 ```
 
-Run `Views.sql` first: it creates the `analytics` schema. `extra_views.sql` adds the views for trends and workload links.
 
 ## 5. Airflow (orchestration)
 
