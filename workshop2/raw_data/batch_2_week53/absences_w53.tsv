@@ -1,138 +1,175 @@
 absence_id	employee_id	absence_type	reason	absence_date	duration_days	medical_certificate	source_system
-ABS-53-00004	4	Planned	Annual leave	07/01/2026	1	No	LeavePortal
-ABS-53-00016	16	Unplanned	Transport issue	09/01/2026	1	Yes	LeavePortal
-ABS-53-00027	27	Planned	Annual leave	2026-01-05	1	No	LeavePortal
-ABS-53-00031	31	Planned	Medical consultation	09/01/2026	1	No	LeavePortal
-ABS-53-00035	35	Planned	Annual leave	01-08-2026	1	No	LeavePortal
-ABS-53-00042	42	Planned	Annual leave	2026-01-08	1	No	LeavePortal
-ABS-53-00064	64	Unplanned	Stress / fatigue	06/01/2026	1	Yes	LeavePortal
-ABS-53-00068	68	Unplanned	Transport issue	01-07-2026	1	Yes	LeavePortal
-ABS-53-00095	95	Unplanned	Stress / fatigue	01-08-2026	1	Yes	LeavePortal
-ABS-53-00102	102	Unplanned	Illness	2026-01-06	1	Yes	LeavePortal
-ABS-53-00108	108	Planned	Annual leave	2026-01-05	1	Yes	LeavePortal
-ABS-53-00123	123	Planned	Annual leave	2026-01-06	1	No	LeavePortal
-ABS-53-00132	132	Unplanned	Stress / fatigue	2026-01-09	1	No	LeavePortal
-ABS-53-00164	164	Unplanned	Stress / fatigue	01-05-2026	1	Yes	LeavePortal
-ABS-53-00183	183	Unplanned	Stress / fatigue	2026-01-06	1	No	LeavePortal
-ABS-53-00184	184	Planned	Annual leave	09/01/2026	1	Yes	LeavePortal
-ABS-53-00209	209	Planned	Annual leave	01-07-2026	1	Yes	LeavePortal
-ABS-53-00226	226	Planned	Annual leave	07/01/2026	1	No	LeavePortal
-ABS-53-00266	266	Planned	Annual leave	01-05-2026	1	No	LeavePortal
-ABS-53-00280	280	Planned	Annual leave	07/01/2026	1	No	LeavePortal
-ABS-53-00281	281	Unplanned	Stress / fatigue	01-08-2026	1	No	LeavePortal
-ABS-53-00297	297	Planned	Annual leave	2026-01-06	1	No	LeavePortal
-ABS-53-00326	326	Unplanned	Transport issue	01-08-2026	1	Yes	LeavePortal
-ABS-53-00338	338	Unplanned	Stress / fatigue	01-09-2026	1	Yes	LeavePortal
-ABS-53-00339	339	Unplanned	Illness	2026-01-06	1	Yes	LeavePortal
-ABS-53-00340	340	Unplanned	Family emergency	09/01/2026	1	No	LeavePortal
-ABS-53-00356	356	Unplanned	Illness	01-05-2026	1	Yes	LeavePortal
-ABS-53-00368	368	Planned	Annual leave	01-06-2026	1	Yes	LeavePortal
-ABS-53-00384	384	Unplanned	Stress / fatigue	2026-01-07	1	No	LeavePortal
-ABS-53-00394	394	Unplanned	Family emergency	07/01/2026	1	Yes	LeavePortal
-ABS-53-00433	433	Planned	Annual leave	07/01/2026	1	No	LeavePortal
-ABS-53-00439	439	Unplanned	Family emergency	06/01/2026	1	Yes	LeavePortal
-ABS-53-00443	443	Unplanned	Illness	01-05-2026	1	Yes	LeavePortal
-ABS-53-00450	450	Planned	Annual leave	2026-01-07	1	Yes	LeavePortal
-ABS-53-00458	458	Unplanned	Illness	01-05-2026	1	No	LeavePortal
-ABS-53-00461	461	Planned	Annual leave	01-06-2026	1	Yes	LeavePortal
-ABS-53-00462	462	Unplanned	Stress / fatigue	2026-01-05	1	Yes	LeavePortal
-ABS-53-00483	483	Unplanned	Stress / fatigue	2026-01-08	1	No	LeavePortal
-ABS-53-00495	495	Unplanned	Illness	2026-01-08	1	No	LeavePortal
-ABS-53-00530	530	Unplanned	Stress / fatigue	01-09-2026	1	No	LeavePortal
-ABS-53-00553	553	Planned	Annual leave	05/01/2026	1	Yes	LeavePortal
-ABS-53-00573	573	Unplanned	Illness	2026-01-05	1	No	LeavePortal
-ABS-53-00576	576	Planned	Annual leave	2026-01-06	1	No	LeavePortal
-ABS-53-00579	579	Unplanned	Illness	2026-01-07	1	Yes	LeavePortal
-ABS-53-00604	604	Unplanned	Illness	06/01/2026	1	No	LeavePortal
-ABS-53-00629	629	Unplanned	Stress / fatigue	01-07-2026	1	No	LeavePortal
-ABS-53-00669	669	Planned	Medical consultation	2026-01-09	1	No	LeavePortal
-ABS-53-00702	702	Planned	Annual leave	2026-01-08	1	No	LeavePortal
-ABS-53-00723	723	Planned	Annual leave	2026-01-09	1	Yes	LeavePortal
-ABS-53-00739	739	Unplanned	Stress / fatigue	06/01/2026	1	Yes	LeavePortal
-ABS-53-00765	765	Planned	Annual leave	2026-01-08	1	No	LeavePortal
-ABS-53-00784	784	Planned	Annual leave	07/01/2026	1	Yes	LeavePortal
-ABS-53-00795	795	Planned	Annual leave	2026-01-08	1	No	LeavePortal
-ABS-53-00797	797	Planned	Annual leave	01-08-2026	1	Yes	LeavePortal
-ABS-53-00804	804	Planned	Annual leave	2026-01-08	1	Yes	LeavePortal
-ABS-53-00815	815	Planned	Annual leave	01-07-2026	1	No	LeavePortal
-ABS-53-00867	867	Planned	Annual leave	2026-01-07	1	Yes	LeavePortal
-ABS-53-00872	872	Unplanned	Illness	01-08-2026	1	No	LeavePortal
-ABS-53-00881	881	Unplanned	Stress / fatigue	01-08-2026	1	Yes	LeavePortal
-ABS-53-00884	884	Unplanned	Stress / fatigue	01-06-2026	1	Yes	LeavePortal
-ABS-53-00890	890	Planned	Annual leave	01-08-2026	1	No	LeavePortal
-ABS-53-00899	899	Planned	Annual leave	01-05-2026	1	No	LeavePortal
-ABS-53-00900	900	Planned	Annual leave	2026-01-06	1	No	LeavePortal
-ABS-53-00924	924	Unplanned	Illness	2026-01-09	1	Yes	LeavePortal
-ABS-53-00944	944	Planned	Annual leave	01-07-2026	1	No	LeavePortal
-ABS-53-01049	1049	Unplanned	Illness	01-06-2026	1	Yes	LeavePortal
-ABS-53-01051	1051	Planned	Annual leave	07/01/2026	1	Yes	LeavePortal
-ABS-53-01054	1054	Unplanned	Family emergency	08/01/2026	1	Yes	LeavePortal
-ABS-53-01067	1067	Planned	Annual leave	01-07-2026	1	Yes	LeavePortal
-ABS-53-01082	1082	Unplanned	Illness	01-09-2026	1	Yes	LeavePortal
-ABS-53-01091	1091	Planned	Annual leave	01-06-2026	1	Yes	LeavePortal
-ABS-53-01096	1096	Unplanned	Family emergency	08/01/2026	1	Yes	LeavePortal
-ABS-53-01127	1127	Unplanned	Illness	01-06-2026	1	No	LeavePortal
-ABS-53-01135	1135	Planned	Annual leave	05/01/2026	1	Yes	LeavePortal
-ABS-53-01151	1151	Planned	Annual leave	01-09-2026	1	No	LeavePortal
-ABS-53-01155	1155	Planned	Annual leave	2026-01-06	1	Yes	LeavePortal
-ABS-53-01186	1186	Unplanned	Transport issue	07/01/2026	1	No	LeavePortal
-ABS-53-01195	1195	Planned	Annual leave	07/01/2026	1	No	LeavePortal
-ABS-53-01208	1208	Planned	Annual leave	01-07-2026	1	Yes	LeavePortal
-ABS-53-01243	1243	Planned	Medical consultation	09/01/2026	1	Yes	LeavePortal
-ABS-53-01255	1255	Unplanned	Illness	09/01/2026	1	No	LeavePortal
-ABS-53-01289	1289	Unplanned	Illness	01-05-2026	1	No	LeavePortal
-ABS-53-01298	1298	Planned	Annual leave	01-08-2026	1	Yes	LeavePortal
-ABS-53-01301	1301	Unplanned	Stress / fatigue	01-05-2026	1	Yes	LeavePortal
-ABS-53-01304	1304	Planned	Annual leave	01-08-2026	1	No	LeavePortal
-ABS-53-01305	1305	Unplanned	Stress / fatigue	2026-01-09	1	No	LeavePortal
-ABS-53-01308	1308	Planned	Annual leave	2026-01-06	1	No	LeavePortal
-ABS-53-01314	1314	Unplanned	Illness	2026-01-06	1	No	LeavePortal
-ABS-53-01316	1316	Planned	Annual leave	01-06-2026	1	Yes	LeavePortal
-ABS-53-01317	1317	Planned	Medical consultation	2026-01-07	1	No	LeavePortal
-ABS-53-01358	1358	Planned	Annual leave	01-07-2026	1	Yes	LeavePortal
-ABS-53-01366	1366	Planned	Annual leave	08/01/2026	1	No	LeavePortal
-ABS-53-01373	1373	Unplanned	Illness	01-08-2026	1	Yes	LeavePortal
-ABS-53-01406	1406	Planned	Annual leave	01-05-2026	1	No	LeavePortal
-ABS-53-01437	1437	Unplanned	Illness	2026-01-05	1	Yes	LeavePortal
-ABS-53-01450	1450	Unplanned	Illness	08/01/2026	1	No	LeavePortal
-ABS-53-01461	1461	Planned	Annual leave	2026-01-08	1	No	LeavePortal
-ABS-53-01476	1476	Unplanned	Stress / fatigue	2026-01-05	1	No	LeavePortal
-ABS-53-01492	1492	Unplanned	Stress / fatigue	09/01/2026	1	No	LeavePortal
-ABS-53-01498	1498	Planned	Medical consultation	07/01/2026	1	No	LeavePortal
-ABS-53-01499	1499	Planned	Annual leave	01-08-2026	1	Yes	LeavePortal
-ABS-53-01523	1523	Planned	Medical consultation	01-08-2026	1	No	LeavePortal
-ABS-53-01532	1532	Unplanned	Stress / fatigue	01-07-2026	1	No	LeavePortal
-ABS-53-01537	1537	Unplanned	Family emergency	08/01/2026	1	Yes	LeavePortal
-ABS-53-01542	1542	Unplanned	Stress / fatigue	2026-01-07	1	Yes	LeavePortal
-ABS-53-01554	1554	Unplanned	Stress / fatigue	2026-01-08	1	Yes	LeavePortal
-ABS-53-01571	1571	Unplanned	Family emergency	01-09-2026	1	No	LeavePortal
-ABS-53-01583	1583	Unplanned	Stress / fatigue	01-08-2026	1	Yes	LeavePortal
-ABS-53-01595	1595	Planned	Annual leave	01-09-2026	1	No	LeavePortal
-ABS-53-01597	1597	Planned	Medical consultation	09/01/2026	1	No	LeavePortal
-ABS-53-01608	1608	Planned	Annual leave	2026-01-09	1	No	LeavePortal
-ABS-53-01609	1609	Planned	Medical consultation	06/01/2026	1	Yes	LeavePortal
-ABS-53-01623	1623	Unplanned	Transport issue	2026-01-05	1	Yes	LeavePortal
-ABS-53-01628	1628	Planned	Annual leave	01-09-2026	1	No	LeavePortal
-ABS-53-01631	1631	Planned	Annual leave	01-05-2026	1	Yes	LeavePortal
-ABS-53-01633	1633	Unplanned	Stress / fatigue	09/01/2026	1	No	LeavePortal
-ABS-53-01645	1645	Unplanned	Family emergency	05/01/2026	1	No	LeavePortal
-ABS-53-01647	1647	Planned	Medical consultation	2026-01-07	1	Yes	LeavePortal
-ABS-53-01648	1648	Unplanned	Stress / fatigue	06/01/2026	1	No	LeavePortal
-ABS-53-01660	1660	Planned	Annual leave	08/01/2026	1	Yes	LeavePortal
-ABS-53-01684	1684	Unplanned	Transport issue	08/01/2026	1	No	LeavePortal
-ABS-53-01740	1740	Unplanned	Illness	2026-01-06	1	No	LeavePortal
-ABS-53-01757	1757	Planned	Annual leave	01-08-2026	1	Yes	LeavePortal
-ABS-53-01823	1823	Planned	Annual leave	01-09-2026	1	Yes	LeavePortal
-ABS-53-01826	1826	Planned	Annual leave	01-06-2026	1	Yes	LeavePortal
-ABS-53-01830	1830	Planned	Annual leave	2026-01-08	1	No	LeavePortal
-ABS-53-01833	1833	Unplanned	Stress / fatigue	2026-01-05	1	Yes	LeavePortal
-ABS-53-01884	1884	Unplanned	Illness	2026-01-09	1	Yes	LeavePortal
-ABS-53-01933	1933	Unplanned	Illness	06/01/2026	1	Yes	LeavePortal
-ABS-53-01953	1953	Planned	Annual leave	2026-01-07	1	Yes	LeavePortal
-ABS-53-01973	1973	Planned	Annual leave	01-06-2026	1	No	LeavePortal
-ABS-53-01977	1977	Planned	Annual leave	2026-01-07	1	Yes	LeavePortal
-ABS-53-01983	1983	Planned	Annual leave	2026-01-07	1	Yes	LeavePortal
-ABS-53-01984	1984	Unplanned	Illness	05/01/2026	1	Yes	LeavePortal
-ABS-53-02002	2002	Planned	Annual leave	06/01/2026	1	No	LeavePortal
-ABS-53-02013	2013	Planned	Annual leave	2026-01-06	1	Yes	LeavePortal
-ABS-53-02024	2024	Unplanned	Illness	01-07-2026	1	Yes	LeavePortal
+ABS-53-00001	1	Unplanned	Stress / fatigue	2026-01-07	1	Yes	LeavePortal
+ABS-53-00017	17	Unplanned	Back pain / musculoskeletal	01-08-2026	1	Yes	LeavePortal
+ABS-53-00035	35	Unplanned	Unjustified absence	01-05-2026	1	No	LeavePortal
+ABS-53-00037	37	Unplanned	Stress / fatigue	2026-01-07	1	Yes	LeavePortal
+ABS-53-00039	39	Unplanned	Illness (flu, cold)	2026-01-08	1	Yes	LeavePortal
+ABS-53-00064	64	Unplanned	Back pain / musculoskeletal	05/01/2026	1	Yes	LeavePortal
+ABS-53-00073	73	Unplanned	Unjustified absence	05/01/2026	1	No	LeavePortal
+ABS-53-00080	80	Unplanned	Back pain / musculoskeletal	2026-01-09	1	Yes	LeavePortal
+ABS-53-00089	89	Unplanned	Back pain / musculoskeletal	2026-01-06	1	Yes	LeavePortal
+ABS-53-00094	94	Unplanned	Back pain / musculoskeletal	01-09-2026	1	Yes	LeavePortal
+ABS-53-00105	105	Unplanned	Back pain / musculoskeletal	06/01/2026	1	Yes	LeavePortal
+ABS-53-00134	134	Unplanned	Stress / fatigue	01-08-2026	1	Yes	LeavePortal
+ABS-53-00142	142	Unplanned	Illness (flu, cold)	01-06-2026	1	Yes	LeavePortal
+ABS-53-00145	145	Unplanned	Stress / fatigue	2026-01-07	1	Yes	LeavePortal
+ABS-53-00227	227	Unplanned	Back pain / musculoskeletal	07/01/2026	1	Yes	LeavePortal
+ABS-53-00232	232	Unplanned	Stress / fatigue	08/01/2026	1	Yes	LeavePortal
+ABS-53-00236	236	Unplanned	Illness (flu, cold)	2026-01-09	1	Yes	LeavePortal
+ABS-53-00276	276	Unplanned	Back pain / musculoskeletal	2026-01-05	1	Yes	LeavePortal
+ABS-53-00284	284	Unplanned	Back pain / musculoskeletal	2026-01-09	1	Yes	LeavePortal
+ABS-53-00287	287	Unplanned	Illness (flu, cold)	2026-01-09	1	Yes	LeavePortal
+ABS-53-00294	294	Unplanned	Unjustified absence	06/01/2026	1	No	LeavePortal
+ABS-53-00295	295	Unplanned	Back pain / musculoskeletal	08/01/2026	1	Yes	LeavePortal
+ABS-53-00296	296	Unplanned	Back pain / musculoskeletal	01-05-2026	1	Yes	LeavePortal
+ABS-53-00302	302	Unplanned	Stress / fatigue	2026-01-09	1	Yes	LeavePortal
+ABS-53-00305	305	Unplanned	Back pain / musculoskeletal	01-08-2026	1	Yes	LeavePortal
+ABS-53-00309	309	Unplanned	Stress / fatigue	2026-01-05	1	Yes	LeavePortal
+ABS-53-00328	328	Unplanned	Back pain / musculoskeletal	01-06-2026	1	Yes	LeavePortal
+ABS-53-00337	337	Unplanned	Unjustified absence	08/01/2026	1	No	LeavePortal
+ABS-53-00341	341	Unplanned	Unjustified absence	01-05-2026	1	No	LeavePortal
+ABS-53-00360	360	Unplanned	Stress / fatigue	2026-01-05	1	Yes	LeavePortal
+ABS-53-00394	394	Unplanned	Back pain / musculoskeletal	2026-01-07	1	Yes	LeavePortal
+ABS-53-00404	404	Unplanned	Back pain / musculoskeletal	01-05-2026	1	Yes	LeavePortal
+ABS-53-00408	408	Unplanned	Stress / fatigue	2026-01-08	1	Yes	LeavePortal
+ABS-53-00422	422	Unplanned	Back pain / musculoskeletal	01-08-2026	1	Yes	LeavePortal
+ABS-53-00442	442	Unplanned	Back pain / musculoskeletal	08/01/2026	1	Yes	LeavePortal
+ABS-53-00482	482	Unplanned	Unjustified absence	01-08-2026	1	No	LeavePortal
+ABS-53-00503	503	Unplanned	Stress / fatigue	01-05-2026	1	Yes	LeavePortal
+ABS-53-00507	507	Unplanned	Unjustified absence	06/01/2026	1	No	LeavePortal
+ABS-53-00509	509	Unplanned	Stress / fatigue	2026-01-06	1	Yes	LeavePortal
+ABS-53-00570	570	Unplanned	Unjustified absence	06/01/2026	1	No	LeavePortal
+ABS-53-00571	571	Unplanned	Stress / fatigue	01-06-2026	1	Yes	LeavePortal
+ABS-53-00590	590	Unplanned	Unjustified absence	01-08-2026	1	No	LeavePortal
+ABS-53-00621	621	Unplanned	Back pain / musculoskeletal	2026-01-05	1	Yes	LeavePortal
+ABS-53-00627	627	Unplanned	Illness (flu, cold)	06/01/2026	1	Yes	LeavePortal
+ABS-53-00636	636	Unplanned	Illness (flu, cold)	01-07-2026	1	Yes	LeavePortal
+ABS-53-00647	647	Unplanned	Stress / fatigue	01-05-2026	1	Yes	LeavePortal
+ABS-53-00662	662	Unplanned	Stress / fatigue	2026-01-06	1	Yes	LeavePortal
+ABS-53-00664	664	Unplanned	Stress / fatigue	05/01/2026	1	Yes	LeavePortal
+ABS-53-00691	691	Unplanned	Back pain / musculoskeletal	05/01/2026	1	Yes	LeavePortal
+ABS-53-00692	692	Unplanned	Unjustified absence	2026-01-09	1	No	LeavePortal
+ABS-53-00696	696	Unplanned	Unjustified absence	01-07-2026	1	No	LeavePortal
+ABS-53-00717	717	Unplanned	Back pain / musculoskeletal	06/01/2026	1	Yes	LeavePortal
+ABS-53-00719	719	Unplanned	Stress / fatigue	07/01/2026	1	Yes	LeavePortal
+ABS-53-00736	736	Unplanned	Stress / fatigue	01-09-2026	1	Yes	LeavePortal
+ABS-53-00750	750	Unplanned	Back pain / musculoskeletal	06/01/2026	1	Yes	LeavePortal
+ABS-53-00781	781	Unplanned	Unjustified absence	01-06-2026	1	No	LeavePortal
+ABS-53-00786	786	Unplanned	Stress / fatigue	2026-01-08	1	Yes	LeavePortal
+ABS-53-00806	806	Unplanned	Stress / fatigue	2026-01-06	1	Yes	LeavePortal
+ABS-53-00813	813	Unplanned	Back pain / musculoskeletal	09/01/2026	1	Yes	LeavePortal
+ABS-53-00815	815	Unplanned	Unjustified absence	01-05-2026	1	No	LeavePortal
+ABS-53-00823	823	Unplanned	Unjustified absence	2026-01-07	1	No	LeavePortal
+ABS-53-00825	825	Unplanned	Unjustified absence	09/01/2026	1	No	LeavePortal
+ABS-53-00844	844	Unplanned	Stress / fatigue	05/01/2026	1	Yes	LeavePortal
+ABS-53-00849	849	Unplanned	Stress / fatigue	09/01/2026	1	Yes	LeavePortal
+ABS-53-00857	857	Unplanned	Back pain / musculoskeletal	2026-01-06	1	Yes	LeavePortal
+ABS-53-00863	863	Unplanned	Unjustified absence	2026-01-06	1	No	LeavePortal
+ABS-53-00869	869	Unplanned	Stress / fatigue	07/01/2026	1	Yes	LeavePortal
+ABS-53-00883	883	Unplanned	Illness (flu, cold)	08/01/2026	1	Yes	LeavePortal
+ABS-53-00884	884	Unplanned	Stress / fatigue	01-05-2026	1	Yes	LeavePortal
+ABS-53-00892	892	Unplanned	Back pain / musculoskeletal	01-06-2026	1	Yes	LeavePortal
+ABS-53-00906	906	Unplanned	Back pain / musculoskeletal	06/01/2026	1	Yes	LeavePortal
+ABS-53-00920	920	Unplanned	Stress / fatigue	2026-01-09	1	Yes	LeavePortal
+ABS-53-00924	924	Unplanned	Back pain / musculoskeletal	2026-01-05	1	Yes	LeavePortal
+ABS-53-00937	937	Unplanned	Stress / fatigue	2026-01-07	1	Yes	LeavePortal
+ABS-53-00958	958	Unplanned	Stress / fatigue	05/01/2026	1	Yes	LeavePortal
+ABS-53-00966	966	Unplanned	Back pain / musculoskeletal	2026-01-05	1	Yes	LeavePortal
+ABS-53-00995	995	Unplanned	Illness (flu, cold)	01-08-2026	1	Yes	LeavePortal
+ABS-53-01026	1026	Unplanned	Stress / fatigue	06/01/2026	1	Yes	LeavePortal
+ABS-53-01042	1042	Unplanned	Back pain / musculoskeletal	01-06-2026	1	Yes	LeavePortal
+ABS-53-01045	1045	Unplanned	Stress / fatigue	01-06-2026	1	Yes	LeavePortal
+ABS-53-01049	1049	Unplanned	Unjustified absence	2026-01-06	1	No	LeavePortal
+ABS-53-01065	1065	Unplanned	Stress / fatigue	01-07-2026	1	Yes	LeavePortal
+ABS-53-01078	1078	Unplanned	Back pain / musculoskeletal	2026-01-07	1	Yes	LeavePortal
+ABS-53-01087	1087	Unplanned	Back pain / musculoskeletal	01-09-2026	1	Yes	LeavePortal
+ABS-53-01091	1091	Unplanned	Unjustified absence	01-05-2026	1	No	LeavePortal
+ABS-53-01107	1107	Unplanned	Back pain / musculoskeletal	2026-01-05	1	Yes	LeavePortal
+ABS-53-01124	1124	Unplanned	Back pain / musculoskeletal	01-05-2026	1	Yes	LeavePortal
+ABS-53-01125	1125	Unplanned	Stress / fatigue	2026-01-08	1	Yes	LeavePortal
+ABS-53-01142	1142	Unplanned	Stress / fatigue	01-05-2026	1	Yes	LeavePortal
+ABS-53-01165	1165	Unplanned	Back pain / musculoskeletal	01-06-2026	1	Yes	LeavePortal
+ABS-53-01176	1176	Unplanned	Stress / fatigue	2026-01-08	1	Yes	LeavePortal
+ABS-53-01183	1183	Unplanned	Unjustified absence	01-09-2026	1	No	LeavePortal
+ABS-53-01185	1185	Unplanned	Stress / fatigue	2026-01-05	1	Yes	LeavePortal
+ABS-53-01206	1206	Unplanned	Stress / fatigue	2026-01-08	1	Yes	LeavePortal
+ABS-53-01211	1211	Unplanned	Stress / fatigue	2026-01-09	1	Yes	LeavePortal
+ABS-53-01227	1227	Unplanned	Unjustified absence	2026-01-05	1	No	LeavePortal
+ABS-53-01232	1232	Unplanned	Illness (flu, cold)	2026-01-06	1	Yes	LeavePortal
+ABS-53-01245	1245	Unplanned	Back pain / musculoskeletal	09/01/2026	1	Yes	LeavePortal
+ABS-53-01249	1249	Unplanned	Back pain / musculoskeletal	08/01/2026	1	Yes	LeavePortal
+ABS-53-01250	1250	Unplanned	Stress / fatigue	01-05-2026	1	Yes	LeavePortal
+ABS-53-01252	1252	Unplanned	Back pain / musculoskeletal	2026-01-07	1	Yes	LeavePortal
+ABS-53-01258	1258	Unplanned	Stress / fatigue	01-06-2026	1	Yes	LeavePortal
+ABS-53-01260	1260	Unplanned	Unjustified absence	01-07-2026	1	No	LeavePortal
+ABS-53-01263	1263	Unplanned	Back pain / musculoskeletal	2026-01-08	1	Yes	LeavePortal
+ABS-53-01272	1272	Unplanned	Back pain / musculoskeletal	06/01/2026	1	Yes	LeavePortal
+ABS-53-01279	1279	Unplanned	Unjustified absence	01-09-2026	1	No	LeavePortal
+ABS-53-01281	1281	Unplanned	Back pain / musculoskeletal	2026-01-05	1	Yes	LeavePortal
+ABS-53-01287	1287	Unplanned	Unjustified absence	2026-01-08	1	No	LeavePortal
+ABS-53-01291	1291	Unplanned	Stress / fatigue	05/01/2026	1	Yes	LeavePortal
+ABS-53-01296	1296	Unplanned	Unjustified absence	2026-01-05	1	No	LeavePortal
+ABS-53-01305	1305	Unplanned	Back pain / musculoskeletal	2026-01-05	1	Yes	LeavePortal
+ABS-53-01308	1308	Unplanned	Unjustified absence	09/01/2026	1	No	LeavePortal
+ABS-53-01310	1310	Unplanned	Unjustified absence	01-08-2026	1	No	LeavePortal
+ABS-53-01336	1336	Unplanned	Back pain / musculoskeletal	05/01/2026	1	Yes	LeavePortal
+ABS-53-01344	1344	Unplanned	Stress / fatigue	09/01/2026	1	Yes	LeavePortal
+ABS-53-01351	1351	Unplanned	Back pain / musculoskeletal	01-06-2026	1	Yes	LeavePortal
+ABS-53-01364	1364	Unplanned	Back pain / musculoskeletal	01-05-2026	1	Yes	LeavePortal
+ABS-53-01384	1384	Unplanned	Back pain / musculoskeletal	08/01/2026	1	Yes	LeavePortal
+ABS-53-01392	1392	Unplanned	Illness (flu, cold)	06/01/2026	1	Yes	LeavePortal
+ABS-53-01400	1400	Unplanned	Stress / fatigue	2026-01-06	1	Yes	LeavePortal
+ABS-53-01403	1403	Unplanned	Stress / fatigue	07/01/2026	1	Yes	LeavePortal
+ABS-53-01414	1414	Unplanned	Unjustified absence	08/01/2026	1	No	LeavePortal
+ABS-53-01437	1437	Unplanned	Back pain / musculoskeletal	2026-01-08	1	Yes	LeavePortal
+ABS-53-01454	1454	Unplanned	Back pain / musculoskeletal	2026-01-06	1	Yes	LeavePortal
+ABS-53-01457	1457	Unplanned	Unjustified absence	2026-01-06	1	No	LeavePortal
+ABS-53-01466	1466	Unplanned	Back pain / musculoskeletal	07/01/2026	1	Yes	LeavePortal
+ABS-53-01491	1491	Unplanned	Stress / fatigue	2026-01-05	1	Yes	LeavePortal
+ABS-53-01503	1503	Unplanned	Back pain / musculoskeletal	01-07-2026	1	Yes	LeavePortal
+ABS-53-01512	1512	Unplanned	Stress / fatigue	2026-01-08	1	Yes	LeavePortal
+ABS-53-01514	1514	Unplanned	Stress / fatigue	2026-01-06	1	Yes	LeavePortal
+ABS-53-01524	1524	Unplanned	Illness (flu, cold)	09/01/2026	1	Yes	LeavePortal
+ABS-53-01553	1553	Unplanned	Back pain / musculoskeletal	2026-01-06	1	Yes	LeavePortal
+ABS-53-01573	1573	Unplanned	Back pain / musculoskeletal	01-09-2026	1	Yes	LeavePortal
+ABS-53-01587	1587	Unplanned	Back pain / musculoskeletal	2026-01-05	1	Yes	LeavePortal
+ABS-53-01601	1601	Unplanned	Unjustified absence	2026-01-09	1	No	LeavePortal
+ABS-53-01616	1616	Unplanned	Illness (flu, cold)	2026-01-06	1	Yes	LeavePortal
+ABS-53-01617	1617	Unplanned	Illness (flu, cold)	2026-01-08	1	Yes	LeavePortal
+ABS-53-01621	1621	Unplanned	Back pain / musculoskeletal	05/01/2026	1	Yes	LeavePortal
+ABS-53-01634	1634	Unplanned	Illness (flu, cold)	01-05-2026	1	Yes	LeavePortal
+ABS-53-01642	1642	Unplanned	Stress / fatigue	05/01/2026	1	Yes	LeavePortal
+ABS-53-01659	1659	Unplanned	Stress / fatigue	01-07-2026	1	Yes	LeavePortal
+ABS-53-01661	1661	Unplanned	Unjustified absence	01-08-2026	1	No	LeavePortal
+ABS-53-01669	1669	Unplanned	Illness (flu, cold)	08/01/2026	1	Yes	LeavePortal
+ABS-53-01694	1694	Unplanned	Stress / fatigue	2026-01-06	1	Yes	LeavePortal
+ABS-53-01720	1720	Unplanned	Unjustified absence	2026-01-07	1	No	LeavePortal
+ABS-53-01725	1725	Unplanned	Back pain / musculoskeletal	01-07-2026	1	Yes	LeavePortal
+ABS-53-01727	1727	Unplanned	Back pain / musculoskeletal	01-08-2026	1	Yes	LeavePortal
+ABS-53-01730	1730	Unplanned	Stress / fatigue	2026-01-06	1	Yes	LeavePortal
+ABS-53-01731	1731	Unplanned	Stress / fatigue	06/01/2026	1	Yes	LeavePortal
+ABS-53-01738	1738	Unplanned	Unjustified absence	08/01/2026	1	No	LeavePortal
+ABS-53-01774	1774	Unplanned	Back pain / musculoskeletal	08/01/2026	1	Yes	LeavePortal
+ABS-53-01776	1776	Unplanned	Stress / fatigue	2026-01-05	1	Yes	LeavePortal
+ABS-53-01801	1801	Unplanned	Unjustified absence	05/01/2026	1	No	LeavePortal
+ABS-53-01808	1808	Unplanned	Stress / fatigue	01-05-2026	1	Yes	LeavePortal
+ABS-53-01810	1810	Unplanned	Stress / fatigue	01-09-2026	1	Yes	LeavePortal
+ABS-53-01813	1813	Unplanned	Back pain / musculoskeletal	01-06-2026	1	Yes	LeavePortal
+ABS-53-01815	1815	Unplanned	Stress / fatigue	2026-01-08	1	Yes	LeavePortal
+ABS-53-01818	1818	Unplanned	Back pain / musculoskeletal	2026-01-05	1	Yes	LeavePortal
+ABS-53-01831	1831	Unplanned	Back pain / musculoskeletal	2026-01-07	1	Yes	LeavePortal
+ABS-53-01866	1866	Unplanned	Stress / fatigue	2026-01-08	1	Yes	LeavePortal
+ABS-53-01890	1890	Unplanned	Stress / fatigue	2026-01-08	1	Yes	LeavePortal
+ABS-53-01903	1903	Unplanned	Stress / fatigue	01-06-2026	1	Yes	LeavePortal
+ABS-53-01904	1904	Unplanned	Stress / fatigue	07/01/2026	1	Yes	LeavePortal
+ABS-53-01917	1917	Unplanned	Back pain / musculoskeletal	09/01/2026	1	Yes	LeavePortal
+ABS-53-01931	1931	Unplanned	Back pain / musculoskeletal	2026-01-06	1	Yes	LeavePortal
+ABS-53-01942	1942	Unplanned	Stress / fatigue	01-09-2026	1	Yes	LeavePortal
+ABS-53-01980	1980	Unplanned	Stress / fatigue	2026-01-08	1	Yes	LeavePortal
+ABS-53-01982	1982	Unplanned	Back pain / musculoskeletal	07/01/2026	1	Yes	LeavePortal
+ABS-53-01986	1986	Unplanned	Stress / fatigue	2026-01-05	1	Yes	LeavePortal
+ABS-53-01987	1987	Unplanned	Illness (flu, cold)	01-06-2026	1	Yes	LeavePortal
+ABS-53-02009	2009	Unplanned	Illness (flu, cold)	2026-01-09	1	Yes	LeavePortal
+ABS-53-02016	2016	Unplanned	Illness (flu, cold)	2026-01-05	1	Yes	LeavePortal
+ABS-53-02018	2018	Unplanned	Stress / fatigue	2026-01-06	1	Yes	LeavePortal
+ABS-53-02023	2023	Unplanned	Unjustified absence	01-09-2026	1	No	LeavePortal

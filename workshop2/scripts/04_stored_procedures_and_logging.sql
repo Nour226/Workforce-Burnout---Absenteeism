@@ -110,27 +110,30 @@ BEGIN
     ON CONFLICT DO NOTHING;
     GET DIAGNOSTICS v_emp_count = ROW_COUNT;
 
-    -- 3.2 Project Workload Summary
+    -- 3.2 Project assignments, from the project timesheet logs prepared by KNIME.
+    -- KNIME groups the logs by (employee, project code). The code ends with the
+    -- assignment role (PRJ-112-LEAD / -ADMIN / -MEMBER), stored in task_category.
+    -- to_jsonb() keeps this independent of the exact column names KNIME created.
     INSERT INTO core.project_workload_summary (
         employee_id, project_code, task_category,
         period_start, total_logged_hours, log_count
     )
     SELECT
-        w.employee_id,
-        COALESCE(w.source_system, 'GENERAL'),
-        'WORKLOAD',
-        core.safe_to_date(w.week_start::TEXT),
-        SUM(w.hours_worked),
-        COUNT(*)::INT
-    FROM staging.stg_weekly_workload w
-    INNER JOIN core.employees e ON e.employee_id = w.employee_id
-    WHERE w.week_start IS NOT NULL
-      AND TRIM(w.week_start) <> ''
-      AND core.safe_to_date(w.week_start::TEXT) IS NOT NULL
-    GROUP BY
-        w.employee_id,
-        COALESCE(w.source_system, 'GENERAL'),
-        core.safe_to_date(w.week_start::TEXT)
+        x.employee_id,
+        SPLIT_PART(x.code, '-', 1) || '-' || SPLIT_PART(x.code, '-', 2),
+        COALESCE(NULLIF(SPLIT_PART(x.code, '-', 3), ''), 'MEMBER'),
+        DATE '2025-01-06',
+        SUM(x.hours),
+        1
+    FROM (
+        SELECT
+            (j.row ->> 'employee_id')::BIGINT AS employee_id,
+            COALESCE(j.row ->> 'project_codes', j.row ->> 'project_code') AS code,
+            COALESCE(j.row ->> 'Sum(logged_hours)', j.row ->> 'total_logged_hours')::NUMERIC AS hours
+        FROM (SELECT to_jsonb(s) AS row FROM staging.stg_project_workload_summary s) j
+    ) x
+    INNER JOIN core.employees e ON e.employee_id = x.employee_id
+    GROUP BY 1, 2, 3
     ON CONFLICT DO NOTHING;
     GET DIAGNOSTICS v_summary_count = ROW_COUNT;
 
@@ -393,6 +396,10 @@ JOIN core.departments d
 WHERE e.employee_id = s.employee_id::BIGINT
   AND e.department_id = 1
   AND d.department_id <> 1;
+
+
+-- Remove rows written by the previous version (weekly workload stored as "projects")
+DELETE FROM core.project_workload_summary WHERE task_category = 'WORKLOAD';
 
 
 -- ============================================================================

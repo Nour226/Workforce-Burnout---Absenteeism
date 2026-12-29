@@ -1,9 +1,21 @@
 #!/usr/bin/env python3
-"""Generate a reproducible, deliberately dirty enterprise HR data lake.
+"""Generate the dirty, multi-format raw data of Workshop #02.
 
-Workshop #02 - Building a Reliable Data Pipeline
-The files are intentionally heterogeneous and contain a small number of
-documented data-quality defects for KNIME profiling, quarantine and replay.
+Coherence with Workshop #01
+---------------------------
+Human Resources, Sales and R&D are the SAME 1,470 people as in Workshop #01: their
+weekly hours and absences are read from workshop1/data and re-exported in the
+Workshop #02 raw formats. Three departments are added (IT, Customer Support,
+Operations), all synthetic and less overloaded than Sales.
+
+The files keep the columns and types the KNIME workflow expects.
+
+Designed synthetic assumptions (they create the patterns the dashboard shows):
+  * employees with higher manager support / satisfaction / remote days also tend
+    to have taken more annual leave (protective factors);
+  * the number of projects and of Admin/Lead assignments grows with overtime;
+  * Sales has more Juniors per Senior, and more Seniors who left.
+Data-quality defects are ADDED as extra rows; valid rows are never overwritten.
 """
 from __future__ import annotations
 
@@ -15,228 +27,351 @@ from pathlib import Path
 
 import pandas as pd
 
+ROOT = Path(__file__).resolve().parent
+W1_DATA = ROOT.parents[1] / "workshop1" / "data"
 
 DEPARTMENTS = [
-    (1, "Human Resources", "CC-HR-001", "Nadia Benali", 67),
-    (2, "Sales", "CC-SAL-002", "Karim Haddad", 439),
-    (3, "R&D", "CC-RND-003", "Samir Mansouri", 964),
-    (4, "IT & Infrastructure", "CC-IT-004", "Lina Khelifa", 180),
-    (5, "Customer Support", "CC-CS-005", "Yasmine Saidi", 220),
-    (6, "Operations & Logistics", "CC-OPS-006", "Omar Rahmani", 130),
+    (1, "Human Resources", "CC-HR-001", "Nadia Benali"),
+    (2, "Sales", "CC-SAL-002", "Karim Haddad"),
+    (3, "R&D", "CC-RND-003", "Samir Mansouri"),
+    (4, "IT & Infrastructure", "CC-IT-004", "Lina Khelifa"),
+    (5, "Customer Support", "CC-CS-005", "Yasmine Saidi"),
+    (6, "Operations & Logistics", "CC-OPS-006", "Omar Rahmani"),
 ]
-TOTAL_INITIAL = 2000
+DEPT_NAME = {d[0]: d[1] for d in DEPARTMENTS}
+W1_TO_W2_DEPT = {"Human Resources": 1, "Sales": 2, "Research & Development": 3}
+NEW_DEPTS = {4: 180, 5: 220, 6: 130}          # department_id: headcount
+NEW_DEPT_EXTRA_HOURS = {4: 4.4, 5: 4.0, 6: 3.2}
+
 BASE_WEEK = datetime(2025, 1, 6)
 FIRST_NAMES = ["Amine", "Nadia", "Karim", "Lina", "Yasmine", "Omar", "Sara", "Ilyes", "Meriem", "Samir", "Hichem", "Aya", "Rayan", "Salma"]
 LAST_NAMES = ["Benali", "Haddad", "Mansouri", "Khelifa", "Saidi", "Rahmani", "Bouziane", "Cherif", "Meziane", "Amrani"]
-REASONS = ["Illness", "Medical consultation", "Family emergency", "Stress / fatigue", "Transport issue", "Annual leave"]
-TASKS = ["Deep Work", "Meeting", "Support", "Admin"]
+
+# Same reason labels as Workshop #01
+UNPLANNED_REASONS = ["Back pain / musculoskeletal", "Stress / fatigue", "Unjustified absence", "Illness (flu, cold)"]
+UNPLANNED_WEIGHTS = [42, 33, 15, 10]
+
+SUPPORT_BASE = {1: 6.8, 2: 5.0, 3: 6.6, 4: 6.2, 5: 5.8, 6: 6.0}
+REMOTE_BASE = {1: 2.2, 2: 1.4, 3: 2.6, 4: 2.8, 5: 1.6, 6: 0.8}
+# share of Junior, Mid, Senior, Lead
+SENIORITY_MIX = {2: (0.36, 0.37, 0.22, 0.05)}
+DEFAULT_MIX = (0.24, 0.45, 0.26, 0.05)
+DEPARTED_SENIOR_SHARE = {2: 0.08}             # Sales
+DEFAULT_DEPARTED_SHARE = 0.02
 
 
 def date_text(value: datetime, style: int) -> str:
-    """Return one of the three raw date conventions requested by the workshop."""
+    """Return one of the three raw date conventions."""
     return value.strftime(("%Y-%m-%d", "%d/%m/%Y", "%m-%d-%Y")[style % 3])
 
 
-def employee_row(employee_id: int, department_id: int, rng: random.Random, updated_at: datetime) -> dict:
-    first, last = rng.choice(FIRST_NAMES), rng.choice(LAST_NAMES)
-    seniority = rng.choices(["Junior", "Mid", "Senior", "Lead"], [25, 45, 25, 5])[0]
-    return {
-        "employee_id": employee_id, "first_name": first, "last_name": last,
-        "email": f"{first}.{last}{employee_id}@example-corp.com".lower(),
-        "department_id": department_id,
-        "department_raw_name": next(d[1] for d in DEPARTMENTS if d[0] == department_id),
-        "seniority_level": seniority, "contract_hours": rng.choice([35, 40]),
-        "vacation_days_taken": rng.randint(0, 28), "is_active": True,
-        "termination_date": "", "updated_at": updated_at.isoformat(sep=" "),
-    }
-
-
-# ---- Designed relationships (synthetic assumptions, to document in the report) ----
-# department_id: (usual extra hours per week, manager support, remote days)
-PROFILE = {1: (1.5, 7.2, 2.5), 2: (5.0, 5.6, 2.0), 3: (3.0, 6.4, 3.0),
-           4: (6.5, 6.0, 3.5), 5: (4.0, 5.0, 1.5), 6: (6.0, 5.4, 0.8)}
-_traits: dict[int, dict] = {}
-
-
-def clip(value: float, low: int = 1, high: int = 10) -> int:
+def clip(value: float, low: float, high: float) -> int:
     return int(min(high, max(low, round(value))))
 
 
-def traits(emp: dict) -> dict:
-    """Stable personal traits, so the same person behaves consistently all year."""
-    eid = emp["employee_id"]
-    if eid not in _traits:
-        local = random.Random(10_000 + eid)
-        extra, support, remote = PROFILE[emp["department_id"]]
-        _traits[eid] = {"extra": extra + local.gauss(0, 2.5), "remote": remote,
-                        "support": clip(local.gauss(support, 1.8))}
-    return _traits[eid]
+def season(month: int) -> float:
+    return {3: 1.5, 6: 1.0, 11: 2.0, 12: 2.0}.get(month, 0.0)
 
 
-def season(week_index: int) -> float:
-    """Busy periods: end of Q1, end of Q2 and end of year."""
-    return 2.0 if week_index in range(10, 14) or week_index in range(23, 27) or week_index >= 45 else 0.0
+def email_for(first: str, last: str, eid: int) -> str:
+    return f"{first}.{last}{eid}@example-corp.com".replace(" ", "").lower()
 
 
-def week_hours(emp: dict, week_index: int, rng: random.Random) -> float:
-    return round(max(0, rng.gauss(int(emp["contract_hours"]) + traits(emp)["extra"] + season(week_index), 2.5)), 1)
+# ------------------------------------------------------------------ source data
+def load_workshop1():
+    """Employees, weekly hours and absences of Workshop #01."""
+    for name in ("departments", "employees", "weekly_workload", "absences"):
+        if not (W1_DATA / f"{name}.csv").exists():
+            raise SystemExit(f"Missing {W1_DATA / (name + '.csv')}: run this script inside the repository.")
+    dept = pd.read_csv(W1_DATA / "departments.csv")
+    emp = pd.read_csv(W1_DATA / "employees.csv").merge(dept, on="dept_id").sort_values("employee_id")
+
+    people = []
+    for r in emp.itertuples():
+        first, _, last = r.full_name.partition(" ")
+        people.append({"employee_id": int(r.employee_id), "first_name": first, "last_name": last,
+                       "department_id": W1_TO_W2_DEPT[r.dept_name], "job_role": r.job_role,
+                       "hire_date": r.hire_date})
+
+    hours: dict[int, dict[datetime, float]] = {}
+    for r in pd.read_csv(W1_DATA / "weekly_workload.csv").itertuples():
+        hours.setdefault(int(r.employee_id), {})[datetime.fromisoformat(r.week_start)] = float(r.hours_worked)
+
+    absences: dict[int, list[tuple]] = {}
+    for r in pd.read_csv(W1_DATA / "absences.csv").itertuples():
+        kind = "Planned" if r.absence_type == "Planned leave" else "Unplanned"
+        absences.setdefault(int(r.employee_id), []).append(
+            (datetime.fromisoformat(r.start_date), kind, r.reason, bool(r.is_justified)))
+    return people, hours, absences
 
 
-def remote_days(emp: dict, rng: random.Random) -> int:
-    return clip(rng.gauss(traits(emp)["remote"], 1), 0, 5)
+def add_new_departments(people, hours, absences, rng: random.Random):
+    """Synthetic IT, Customer Support and Operations staff (less loaded than Sales)."""
+    eid = max(p["employee_id"] for p in people)
+    for dep, count in NEW_DEPTS.items():
+        for _ in range(count):
+            eid += 1
+            people.append({"employee_id": eid, "first_name": rng.choice(FIRST_NAMES),
+                           "last_name": rng.choice(LAST_NAMES), "department_id": dep,
+                           "job_role": "", "hire_date": f"{rng.randint(2012, 2024)}-{rng.randint(1, 12):02d}-15"})
+            mean = 40 + NEW_DEPT_EXTRA_HOURS[dep] + rng.gauss(0, 1.6)
+            state = rng.gauss(0, 2.5)
+            weeks = {}
+            for w in range(52):
+                week = BASE_WEEK + timedelta(weeks=w)
+                state = 0.6 * state + rng.gauss(0, 2.0)
+                weeks[week] = round(min(75, max(28, mean + season(week.month) + state)), 1)
+            crunch = rng.random() < 0.05
+            if crunch:
+                for week in sorted(weeks)[-rng.randint(5, 8):]:
+                    weeks[week] = round(rng.uniform(51.5, 62.0), 1)
+            hours[eid] = weeks
+
+            days = [BASE_WEEK + timedelta(weeks=w, days=d) for w in range(52) for d in range(5)]
+            leave_target = clip(rng.gauss(17, 4), 8, 28)
+            if crunch and rng.random() < 0.6:
+                leave_target = rng.randint(3, 9)
+            rng.shuffle(days)
+            events = [(d, "Planned", "Annual Leave", True) for d in days[:leave_target]]
+            # Monday and Friday are a little more frequent, as in Workshop #01
+            candidates = days[leave_target:]
+            weights = [1.15 if d.weekday() in (0, 4) else 1.0 for d in candidates]
+            chosen = set()
+            target = clip(rng.gauss(15, 4), 4, 30)
+            while len(chosen) < target:
+                chosen.add(rng.choices(candidates, weights)[0])
+            for d in sorted(chosen):
+                reason = rng.choices(UNPLANNED_REASONS, UNPLANNED_WEIGHTS)[0]
+                events.append((d, "Unplanned", reason, reason != "Unjustified absence"))
+            absences[eid] = events
+    return people
 
 
-def absence_kind(emp: dict, rng: random.Random, week_index: int) -> tuple[str, str]:
-    """Return (type, reason). Unplanned absence rises with workload and low support."""
-    t = traits(emp)
-    load = max(0.0, t["extra"] + season(week_index) / 2 - 2)
-    unplanned = 0.0025 + 0.0011 * load + 0.0005 * max(0, 6 - t["support"])
-    if rng.random() < unplanned / (unplanned + 0.006):
-        reason = rng.choices(["Illness", "Stress / fatigue", "Family emergency", "Transport issue"],
-                             [35, 10 + 6 * load, 12, 10])[0]
-        return "Unplanned", reason
-    return "Planned", rng.choices(["Annual leave", "Medical consultation"], [80, 20])[0]
+def build_traits(people, hours, absences, rng: random.Random) -> dict:
+    """Stable personal values used by surveys, remote days and projects."""
+    traits = {}
+    for p in people:
+        eid, dep = p["employee_id"], p["department_id"]
+        h = list(hours[eid].values())
+        overtime = sum(max(0, x - 40) for x in h) / len(h)
+        leave = sum(1 for e in absences.get(eid, []) if e[2] == "Annual Leave")
+        leave_z = (leave - 14) / 5
+        support = SUPPORT_BASE[dep] + 0.6 * leave_z + rng.gauss(0, 1.5)
+        satisfaction = 7.0 - 0.22 * max(0, overtime - 3) + 0.35 * (support - 6) + 0.2 * leave_z + rng.gauss(0, 1.1)
+        remote = REMOTE_BASE[dep] + 0.2 * (support - 6) + 0.25 * leave_z + rng.gauss(0, 0.7)
+        traits[eid] = {"overtime": overtime, "leave": leave, "support": support,
+                       "satisfaction": satisfaction, "remote": remote}
+    return traits
 
 
-def daily_absence_chance(emp: dict, week_index: int) -> float:
-    t = traits(emp)
-    load = max(0.0, t["extra"] + season(week_index) / 2 - 2)
-    return 0.0085 + 0.0011 * load + 0.0005 * max(0, 6 - t["support"])
+def assign_seniority(people, traits, rng: random.Random) -> None:
+    """Longest-serving staff become Lead/Senior; some Seniors left at year end."""
+    by_dept: dict[int, list] = {}
+    for p in people:
+        by_dept.setdefault(p["department_id"], []).append(p)
+    for dep, members in by_dept.items():
+        junior, mid, senior, lead = SENIORITY_MIX.get(dep, DEFAULT_MIX)
+        # ordered by hire date, with noise so that seniority is not only tenure
+        ordered = sorted(members, key=lambda p: datetime.fromisoformat(p["hire_date"]).toordinal() + rng.gauss(0, 900))
+        n = len(ordered)
+        n_lead, n_senior, n_mid = round(n * lead), round(n * senior), round(n * mid)
+        for i, p in enumerate(ordered):
+            p["seniority_level"] = ("Lead" if i < n_lead else "Senior" if i < n_lead + n_senior
+                                    else "Mid" if i < n_lead + n_senior + n_mid else "Junior")
+            p["termination_date"] = ""
+        seniors = [p for p in ordered if p["seniority_level"] in ("Senior", "Lead")]
+        share = DEPARTED_SENIOR_SHARE.get(dep, DEFAULT_DEPARTED_SHARE)
+        for p in rng.sample(seniors, round(len(seniors) * share)):
+            p["termination_date"] = "2025-12-31"
 
 
-def survey_metrics(emp: dict, week_index: int, rng: random.Random) -> dict:
-    t = traits(emp)
-    stress = clip(4.8 + 0.55 * (t["extra"] + season(week_index) - 4) - 0.45 * (t["support"] - 6) + rng.gauss(0, 1.8))
-    support = clip(t["support"] + rng.gauss(0, 0.7))
-    satisfaction = clip(8.8 - 0.6 * stress + 0.3 * (support - 6) + rng.gauss(0, 1.6))
-    return {"stress_score": stress, "satisfaction_score": satisfaction, "manager_support_score": support}
+def build_projects(people, traits, rng: random.Random) -> dict:
+    """Project codes per employee. The assignment role is the code suffix."""
+    projects = {}
+    for p in people:
+        overtime = traits[p["employee_id"]]["overtime"]
+        n = clip(1.3 + 0.27 * overtime + rng.gauss(0, 0.8), 1, 8)
+        p_role = 0.05 + 0.025 * overtime + (0.15 if p["seniority_level"] == "Lead" else 0)
+        codes = []
+        for number in rng.sample(range(100, 130), n):
+            role = rng.choice(["LEAD", "ADMIN"]) if rng.random() < p_role else "MEMBER"
+            codes.append(f"PRJ-{number}-{role}")
+        projects[p["employee_id"]] = codes
+    return projects
 
 
-def write_csv(rows: list[dict], path: Path, sep: str = ",") -> None:
-    pd.DataFrame(rows).to_csv(path, index=False, sep=sep)
+# ------------------------------------------------------------------ raw exports
+def employee_record(p, traits, updated_at: str) -> dict:
+    eid = p["employee_id"]
+    return {
+        "employee_id": eid, "first_name": p["first_name"], "last_name": p["last_name"],
+        "email": email_for(p["first_name"], p["last_name"], eid),
+        "department_id": p["department_id"], "department_raw_name": DEPT_NAME[p["department_id"]],
+        "seniority_level": p["seniority_level"], "contract_hours": 40,
+        "vacation_days_taken": traits[eid]["leave"], "is_active": not p["termination_date"],
+        "termination_date": p["termination_date"], "updated_at": updated_at,
+    }
 
 
-def generate_batch_1(root: Path, rng: random.Random) -> tuple[list[dict], list[dict]]:
-    out = root / "batch_1_initial"
+def workload_record(workload_id, eid, week, hours, traits, rng, source, ingested_at) -> dict:
+    return {"workload_id": workload_id, "employee_id": eid, "week_start": date_text(week, eid + week.isocalendar()[1]),
+            "hours_worked": hours, "overtime_hours": round(max(0, hours - 40), 1),
+            "remote_days": clip(traits[eid]["remote"] + rng.gauss(0, 0.7), 0, 5),
+            "source_system": source, "ingested_at": ingested_at}
+
+
+def absence_record(absence_id, eid, day, kind, reason, justified) -> dict:
+    return {"absence_id": absence_id, "employee_id": eid, "absence_type": kind, "reason": reason,
+            "absence_date": date_text(day, eid + day.weekday()), "duration_days": 1,
+            "medical_certificate": "Yes" if justified else "No", "source_system": "LeavePortal"}
+
+
+def generate_batch_1(people, hours, absences, traits, projects, rng: random.Random) -> None:
+    out = ROOT / "batch_1_initial"
     out.mkdir(parents=True, exist_ok=True)
+
     departments = [{"department_id": d[0], "department_name": d[1], "cost_center": d[2], "manager_name": d[3]} for d in DEPARTMENTS]
     departments[1]["department_name"] = "  Sales "  # dirty whitespace
     departments[2]["department_name"] = "RnD"  # dirty alias
-    write_csv(departments, out / "departments.csv")
+    pd.DataFrame(departments).to_csv(out / "departments.csv", index=False)
 
-    employees = []
-    for dep_id, _, _, _, count in DEPARTMENTS:
-        employees.extend(employee_row(i, dep_id, rng, datetime(2025, 1, 2)) for i in range(len(employees) + 1, len(employees) + count + 1))
-    employees[10]["email"] = "invalid-email-without-at"
-    employees[25]["department_raw_name"] = "IT_Infra"
+    employees = [employee_record(p, traits, "2025-01-02 00:00:00") for p in people]
+    # one IT employee arrives with a non-standard label
+    next(e for e in employees if e["department_id"] == 4)["department_raw_name"] = "IT_Infra"
     employees[50]["updated_at"] = "15/01/2025 08:00:00"
+    for n in range(1, 6):  # rejected by the e-mail rule
+        employees.append(dict(employees[0], employee_id=90000 + n, email="invalid-email-without-at"))
     pd.DataFrame(employees).to_excel(out / "employees_master.xlsx", index=False, engine="openpyxl")
 
-    workload, absences, surveys, project_logs = [], [], [], []
-    for week_index in range(1, 53):
-        week = BASE_WEEK + timedelta(days=7 * (week_index - 1))
-        for emp in employees:
-            eid, contract = emp["employee_id"], emp["contract_hours"]
-            hours = week_hours(emp, week_index, rng)
-            overtime = round(max(0, hours - contract), 1)
-            row = {"workload_id": f"WL-{week_index:02d}-{eid:05d}", "employee_id": eid,
-                   "week_start": date_text(week, eid + week_index), "hours_worked": hours,
-                   "overtime_hours": overtime, "remote_days": remote_days(emp, rng),
-                   "source_system": rng.choice(["Workday", "TimeTrack", "LegacyHR"]),
-                   "ingested_at": (week + timedelta(days=7)).isoformat(sep=" ")}
-            workload.append(row)
-            for day in range(5):
-                if rng.random() < daily_absence_chance(emp, week_index):
-                    absence_date = week + timedelta(days=day)
-                    kind, reason = absence_kind(emp, rng, week_index)
-                    absences.append({"absence_id": f"ABS-{week_index:02d}-{eid:05d}-{day}", "employee_id": eid,
-                                     "absence_type": kind, "reason": reason,
-                                     "absence_date": date_text(absence_date, eid + day), "duration_days": rng.choices([1, 2, 0, -1], [65, 33, 1, 1])[0],
-                                     "medical_certificate": rng.choice(["Yes", "No"]), "source_system": "LeavePortal"})
-            for quarter, q_start in enumerate([0, 13, 26, 39], 1):
-                if week_index == q_start + 1:
-                    surveys.append({"survey_id": f"SUR-{eid:05d}-Q{quarter}", "employee_id": eid, "quarter": f"2025-Q{quarter}",
-                                    "metrics": survey_metrics(emp, week_index, rng),
-                                    "submitted_at": date_text(week + timedelta(days=2), eid + quarter)})
-            # One project log per employee per week, intended for downstream aggregation.
-            project_logs.append({"log_id": f"LOG-{week_index:02d}-{eid:05d}", "employee_id": eid,
-                                 "project_code": f"PRJ-{rng.randint(100, 129)}", "log_date": date_text(week + timedelta(days=rng.randint(0, 4)), eid),
-                                 "logged_hours": round(rng.uniform(2, 10), 1), "task_category": rng.choice(TASKS)})
+    workload, absence_rows, surveys, logs = [], [], [], []
+    for p in people:
+        eid = p["employee_id"]
+        for week, value in sorted(hours[eid].items()):
+            w = (week - BASE_WEEK).days // 7 + 1
+            workload.append(workload_record(f"WL-{w:02d}-{eid:05d}", eid, week, value, traits, rng,
+                                            rng.choice(["Workday", "TimeTrack", "LegacyHR"]),
+                                            (week + timedelta(days=7)).isoformat(sep=" ")))
+        for i, (day, kind, reason, justified) in enumerate(sorted(absences.get(eid, []))):
+            absence_rows.append(absence_record(f"ABS-{eid:05d}-{i:03d}", eid, day, kind, reason, justified))
 
-    # Explicit defects: around 2% overall, plus referential and duplicate cases.
-    workload[100]["hours_worked"], workload[100]["overtime_hours"] = -8.0, 0.0
-    workload[101]["hours_worked"], workload[101]["overtime_hours"] = 175.0, 2.0  # inconsistent with contract hours
+        t = traits[eid]
+        for quarter, start in enumerate([0, 13, 26, 39], 1):
+            weeks = [hours[eid].get(BASE_WEEK + timedelta(weeks=w)) for w in range(start, start + 13)]
+            weeks = [x for x in weeks if x is not None]
+            q_overtime = sum(max(0, x - 40) for x in weeks) / max(1, len(weeks))
+            support = clip(t["support"] + rng.gauss(0, 0.6), 1, 10)
+            surveys.append({"survey_id": f"SUR-{eid:05d}-Q{quarter}", "employee_id": eid, "quarter": f"2025-Q{quarter}",
+                            "metrics": {"stress_score": clip(4.6 + 0.35 * (q_overtime - 4) - 0.35 * (t["support"] - 6) + rng.gauss(0, 1.0), 1, 10),
+                                        "satisfaction_score": clip(t["satisfaction"] + rng.gauss(0, 0.6), 1, 10),
+                                        "manager_support_score": support},
+                            "submitted_at": date_text(BASE_WEEK + timedelta(weeks=start, days=2), eid + quarter)})
+
+        codes = projects[eid]
+        for w in range(52):  # one log per employee per week, rotating over his projects
+            week = BASE_WEEK + timedelta(weeks=w)
+            code = codes[w % len(codes)]
+            logs.append({"log_id": f"LOG-{w + 1:02d}-{eid:05d}", "employee_id": eid, "project_code": code,
+                         "log_date": date_text(week + timedelta(days=rng.randint(0, 4)), eid),
+                         "logged_hours": round(rng.uniform(2, 10), 1),
+                         "task_category": "Admin" if code.endswith("ADMIN") else rng.choice(["Deep Work", "Meeting", "Support"])})
+
+    # ---- defects: extra rows only, so that valid data stays identical to Workshop #01
+    for n, row in enumerate(rng.sample(workload, 400)):
+        bad = dict(row, workload_id=f"WL-BAD-{n:05d}")
+        bad["hours_worked"] = rng.choice([-8.0, 175.0])
+        workload.append(bad)
     workload.append(dict(workload[102], workload_id="WL-DUP-00001"))
-    absences.append(dict(absences[0], absence_id="ABS-DUP-00001"))
-    absences.append({"absence_id": "ABS-BROKEN-99999", "employee_id": 99999, "absence_type": "", "reason": "Unknown", "absence_date": "31/02/2025", "duration_days": 0, "medical_certificate": "No", "source_system": "LegacyHR"})
-    surveys[0]["metrics"]["stress_score"] = 15
-    surveys.append({"survey_id": "SUR-BROKEN-99999", "employee_id": 99999, "quarter": "2025-Q1", "metrics": {"stress_score": 8, "satisfaction_score": 7, "manager_support_score": 6}, "submitted_at": "2025-03-31"})
-    write_csv(workload, out / "weekly_workload_w1_w52.csv", sep=";")
-    pd.DataFrame(absences).to_csv(out / "absences_w1_w52.tsv", index=False, sep="\t")
+    for n, row in enumerate(rng.sample(absence_rows, 600)):
+        bad = dict(row, absence_id=f"ABS-BAD-{n:05d}", duration_days=rng.choice([0, -1]))
+        absence_rows.append(bad)
+    absence_rows.append(dict(absence_rows[0], absence_id="ABS-DUP-00001"))
+    absence_rows.append({"absence_id": "ABS-BROKEN-99999", "employee_id": 99999, "absence_type": "", "reason": "Unknown", "absence_date": "31/02/2025", "duration_days": 0, "medical_certificate": "No", "source_system": "LegacyHR"})
+    for n, row in enumerate(rng.sample(surveys, 40)):
+        bad = dict(row, survey_id=f"SUR-BAD-{n:05d}", metrics=dict(row["metrics"], stress_score=15))
+        surveys.append(bad)
+    for n, row in enumerate(rng.sample(logs, 200)):
+        logs.append(dict(row, log_id=f"LOG-BAD-{n:05d}", logged_hours=0.0))
+
+    pd.DataFrame(workload).to_csv(out / "weekly_workload_w1_w52.csv", index=False, sep=";")
+    pd.DataFrame(absence_rows).to_csv(out / "absences_w1_w52.tsv", index=False, sep="\t")
     (out / "employee_surveys_q1_q4.json").write_text(json.dumps(surveys, indent=2), encoding="utf-8")
-    (out / "project_timesheet_logs_w52.json").write_text(json.dumps(project_logs, indent=2), encoding="utf-8")
-    return employees, workload
+    (out / "project_timesheet_logs_w52.json").write_text(json.dumps(logs, indent=2), encoding="utf-8")
 
 
-def generate_batch_2(root: Path, employees: list[dict], rng: random.Random) -> list[dict]:
-    out = root / "batch_2_week53"
+def recent_hours(hours, eid, rng) -> float:
+    last = [hours[eid][w] for w in sorted(hours[eid])[-8:]]
+    return round(max(28, min(75, sum(last) / len(last) + rng.gauss(0, 2))), 1)
+
+
+def generate_batch_2(people, hours, traits, rng: random.Random) -> list:
+    out = ROOT / "batch_2_week53"
     out.mkdir(parents=True, exist_ok=True)
-    delta = []
+    week = BASE_WEEK + timedelta(weeks=52)
+
+    delta, hires = [], []
     for eid in range(2001, 2026):
-        delta.append(employee_row(eid, rng.randint(1, 6), rng, datetime(2026, 1, 5)))
-    for emp in rng.sample(employees, 15):
-        changed = dict(emp)
-        changed["department_id"] = rng.randint(1, 6)
-        changed["department_raw_name"] = next(d[1] for d in DEPARTMENTS if d[0] == changed["department_id"])
-        changed["vacation_days_taken"] = min(30, int(changed["vacation_days_taken"]) + rng.randint(1, 5))
-        changed["updated_at"] = "2026-01-05 09:00:00"
-        delta.append(changed)
+        p = {"employee_id": eid, "first_name": rng.choice(FIRST_NAMES), "last_name": rng.choice(LAST_NAMES),
+             "department_id": rng.randint(1, 6), "seniority_level": "Junior", "termination_date": ""}
+        traits[eid] = {"leave": 0, "remote": REMOTE_BASE[p["department_id"]]}
+        hires.append(p)
+        delta.append(employee_record(p, traits, "2026-01-05 00:00:00"))
+    # transfers only between the three added departments, so HR / Sales / R&D stay as in Workshop #01
+    movable = [p for p in people if p["department_id"] >= 4 and not p["termination_date"]]
+    for p in rng.sample(movable, 15):
+        moved = dict(p, department_id=rng.choice([d for d in NEW_DEPTS if d != p["department_id"]]))
+        delta.append(employee_record(moved, traits, "2026-01-05 09:00:00"))
     pd.DataFrame(delta).to_excel(out / "employees_w53_delta.xlsx", index=False, engine="openpyxl")
-    all_employees = employees + delta[:25]
-    rows = []
-    week = BASE_WEEK + timedelta(days=7 * 52)
-    for emp in all_employees:
-        hours = week_hours(emp, 53, rng)
-        rows.append({"workload_id": f"WL-53-{emp['employee_id']:05d}", "employee_id": emp["employee_id"], "week_start": date_text(week, emp["employee_id"]), "hours_worked": hours, "overtime_hours": round(max(0, hours - int(emp["contract_hours"])), 1), "remote_days": remote_days(emp, rng), "source_system": "Workday", "ingested_at": "2026-01-12 08:00:00"})
-    write_csv(rows, out / "weekly_workload_w53.csv")
-    absences = []
-    for e in all_employees:
-        if rng.random() < 5 * daily_absence_chance(e, 53):
-            kind, reason = absence_kind(e, rng, 53)
-            absences.append({"absence_id": f"ABS-53-{e['employee_id']:05d}", "employee_id": e["employee_id"], "absence_type": kind, "reason": reason, "absence_date": date_text(week + timedelta(days=rng.randint(0, 4)), e["employee_id"]), "duration_days": 1, "medical_certificate": rng.choice(["Yes", "No"]), "source_system": "LeavePortal"})
+
+    everyone = [p for p in people if not p["termination_date"]] + hires
+    rows, absences = [], []
+    for p in everyone:
+        eid = p["employee_id"]
+        value = recent_hours(hours, eid, rng) if eid in hours else round(rng.gauss(41, 2), 1)
+        rows.append(workload_record(f"WL-53-{eid:05d}", eid, week, value, traits, rng, "Workday", "2026-01-12 08:00:00"))
+        if rng.random() < 0.10:
+            reason = rng.choices(UNPLANNED_REASONS, UNPLANNED_WEIGHTS)[0]
+            day = week + timedelta(days=rng.randint(0, 4))
+            absences.append(absence_record(f"ABS-53-{eid:05d}", eid, day, "Unplanned", reason, reason != "Unjustified absence"))
+    pd.DataFrame(rows).to_csv(out / "weekly_workload_w53.csv", index=False)
     pd.DataFrame(absences).to_csv(out / "absences_w53.tsv", index=False, sep="\t")
-    return all_employees
+    return everyone
 
 
-def generate_batch_3(root: Path, employees: list[dict], rng: random.Random) -> None:
-    out = root / "batch_3_week54_corrections"
+def generate_batch_3(everyone, hours, traits, rng: random.Random) -> None:
+    out = ROOT / "batch_3_week54_corrections"
     out.mkdir(parents=True, exist_ok=True)
-    week = BASE_WEEK + timedelta(days=7 * 53)
+    week = BASE_WEEK + timedelta(weeks=53)
     rows = []
-    for emp in employees:
-        hours = week_hours(emp, 54, rng)
-        rows.append({"workload_id": f"WL-54-{emp['employee_id']:05d}", "employee_id": emp["employee_id"], "week_start": date_text(week, emp["employee_id"]), "hours_worked": hours, "overtime_hours": round(max(0, hours - int(emp["contract_hours"])), 1), "remote_days": remote_days(emp, rng), "source_system": "TimeTrack", "ingested_at": "2026-01-19 08:00:00"})
-    # Same business keys as week 52, changed values: exercises ON CONFLICT DO UPDATE.
-    for n in range(20):
-        emp = employees[n]
-        rows.append({"workload_id": f"WL-52-CORR-{emp['employee_id']:05d}", "employee_id": emp["employee_id"], "week_start": date_text(BASE_WEEK + timedelta(days=7 * 51), emp["employee_id"]), "hours_worked": 40.0 + n / 10, "overtime_hours": 0.0, "remote_days": 2, "source_system": "CorrectionDesk", "ingested_at": "2026-01-20 10:00:00"})
+    for p in everyone:
+        eid = p["employee_id"]
+        value = recent_hours(hours, eid, rng) if eid in hours else round(rng.gauss(41, 2), 1)
+        rows.append(workload_record(f"WL-54-{eid:05d}", eid, week, value, traits, rng, "TimeTrack", "2026-01-19 08:00:00"))
+    # corrections of week 52 (same business key, new values): exercises ON CONFLICT DO UPDATE
+    last_week = BASE_WEEK + timedelta(weeks=51)
+    for p in [p for p in everyone if p["department_id"] >= 4 and p["employee_id"] in hours][:20]:
+        eid = p["employee_id"]
+        value = round(hours[eid][last_week] - 0.5, 1)
+        rows.append(workload_record(f"WL-52-CORR-{eid:05d}", eid, last_week, value, traits, rng, "CorrectionDesk", "2026-01-20 10:00:00"))
     for n in range(10):
         rows.append({"workload_id": f"WL-BAD-{n:02d}", "employee_id": 99999, "week_start": "not-a-date", "hours_worked": -5.0, "overtime_hours": 999.0, "remote_days": 9, "source_system": "CorruptedFeed", "ingested_at": "bad-timestamp"})
-    write_csv(rows, out / "weekly_workload_w54.csv")
+    pd.DataFrame(rows).to_csv(out / "weekly_workload_w54.csv", index=False)
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Generate dirty enterprise HR raw data for Workshop #02")
-    parser.add_argument("--output-dir", type=Path, default=Path(__file__).resolve().parent)
+    parser = argparse.ArgumentParser(description="Generate dirty HR raw data for Workshop #02")
     parser.add_argument("--seed", type=int, default=42)
-    args = parser.parse_args()
-    random.seed(args.seed)
-    rng = random.Random(args.seed)
-    args.output_dir.mkdir(parents=True, exist_ok=True)
-    employees, _ = generate_batch_1(args.output_dir, rng)
-    employees = generate_batch_2(args.output_dir, employees, rng)
-    generate_batch_3(args.output_dir, employees, rng)
-    print(f"Generated raw HR batches in {args.output_dir} (seed={args.seed}).")
+    rng = random.Random(parser.parse_args().seed)
+
+    people, hours, absences = load_workshop1()
+    add_new_departments(people, hours, absences, rng)
+    traits = build_traits(people, hours, absences, rng)
+    assign_seniority(people, traits, rng)
+    projects = build_projects(people, traits, rng)
+
+    generate_batch_1(people, hours, absences, traits, projects, rng)
+    everyone = generate_batch_2(people, hours, traits, rng)
+    generate_batch_3(everyone, hours, traits, rng)
+    print(f"Generated raw HR batches in {ROOT}")
 
 
 if __name__ == "__main__":

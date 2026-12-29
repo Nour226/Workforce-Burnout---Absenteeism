@@ -62,15 +62,16 @@ It covers the three-schema architecture:
 Contains cleaned employee survey responses linked to `core.employees`, prepared via KNIME (scores validated between `1` and `10`) and loaded idempotently during Batch 1.
 
 ### 2.6 `core.project_workload_summary`
-Aggregated summary table built from raw `project_timesheet_logs` using a **GroupBy** node in KNIME (**103,948 rows** loaded for `batch_1_initial`).
+One row per employee, project and assignment role, built from the KNIME `GroupBy` of `project_timesheet_logs` (6,009 rows).
 | Column | Data Type | Constraint | Description |
 | :--- | :--- | :--- | :--- |
-| `employee_id` | `BIGINT` | **FK** → `core.employees` | Employee associated with the project timesheet logs. |
-| `project_id` | `TEXT / INTEGER` | — | Project identifier. |
-| `week_start` | `DATE` | — | Start date of the reporting week. |
-| `total_logged_hours` | `NUMERIC` | — | Sum of validated `logged_hours` (`> 0`) aggregated per employee/project/week. |
-| `source_system` | `TEXT` | — | Originating batch identifier (`batch_1_initial`). |
-| `ingested_at` | `TIMESTAMP` | `DEFAULT NOW()` | Load timestamp in `core`. |
+| `summary_id` | `BIGSERIAL` | **PK** | Row identifier. |
+| `employee_id` | `BIGINT` | **FK** → `core.employees` | Employee on the project. |
+| `project_code` | `TEXT` | `NOT NULL` | Project, for example `PRJ-112`. |
+| `task_category` | `TEXT` | `NOT NULL` | Assignment role: `LEAD`, `ADMIN` or `MEMBER`. |
+| `period_start` | `DATE` | `NOT NULL` | Start of the reference year. |
+| `total_logged_hours` | `NUMERIC` | `>= 0` | Sum of validated logged hours. |
+| `log_count` | `INTEGER` | `NOT NULL` | Set to 1 (aggregated row). |
 
 ### 2.7 `governance.pipeline_execution_logs`
 | Column | Data Type | Constraint | Description |
@@ -86,7 +87,7 @@ Aggregated summary table built from raw `project_timesheet_logs` using a **Group
 | `executed_at` | `TIMESTAMP` | `DEFAULT NOW()` | Exact timestamp of the execution log entry. |
 
 ### 2.8 `governance.data_quality_quarantine`
-Stores records rejected by KNIME `Rule-based Row Splitter` quality checks for traceability and root-cause analysis (**2,519 rejected rows** captured).
+Stores records rejected by KNIME `Rule-based Row Splitter` quality checks for traceability and root-cause analysis (**1,246 rejected rows** with the current data).
 
 | Column | Data Type | Constraint | Description |
 | :--- | :--- | :--- | :--- |
@@ -114,7 +115,7 @@ Stores records rejected by KNIME `Rule-based Row Splitter` quality checks for tr
 | **DQ-06** | Freshness / Ordering | Employee UPSERTs only overwrite existing records if the incoming `updated_at` is equal to or newer. | SQL (`WHERE EXCLUDED.updated_at >= core.employees.updated_at`) | Prevents stale batch data from overwriting newer attributes. |
 
 ### 3.2 KNIME Rule-based Row Splitter Checks (`DQ-07` to `DQ-11`)
-These rules are enforced visually in KNIME prior to `staging` ingestion and route invalid rows to `governance.data_quality_quarantine` (totaling **2,519 quarantined rows**):
+These rules are enforced visually in KNIME prior to `staging` ingestion and route invalid rows to `governance.data_quality_quarantine` (1,246 rows with the current data; KNIME stores all of them with the code `DQ_RULE_FAILED`, so `DQ-07` to `DQ-11` are documentation labels):
 
 | Rule ID | Dimension | Target Table | Rule Description | Where Enforced | Action Taken |
 | :--- | :--- | :--- | :--- | :--- | :--- |
@@ -146,5 +147,5 @@ These rules are enforced visually in KNIME prior to `staging` ingestion and rout
 ---
 
 **Additional Volume Highlights:**
-* **`core.project_workload_summary`:** **103,948 rows** loaded for `batch_1_initial` after KNIME `GroupBy` aggregation.
-* **`governance.data_quality_quarantine`:** **2,519 rejected records** isolated cleanly by KNIME rules (`DQ-07` to `DQ-11`).
+* **`core.project_workload_summary`:** 6,009 rows.
+* **`governance.data_quality_quarantine`:** 1,246 rejected records (601 absences, 400 workload, 200 project logs, 40 surveys, 5 employees).
