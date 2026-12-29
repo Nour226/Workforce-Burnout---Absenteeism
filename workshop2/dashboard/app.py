@@ -339,13 +339,11 @@ weekday = view("vw_kpi_unplanned_weekday").sort_values("weekday")
 critical_dept = overtime.iloc[0]["department_name"]
 top_day = weekday.loc[weekday["events"].idxmax()]
 total_critical = int(burnout["critical_count"].sum())
+total_employees = int(burnout["employees"].sum())
 
 # ------------------------------------------------------------------ HERO + KEY STATS
 
-pct_critical = (
-    100 * total_critical / max(burnout["employees"].sum(), 1)
-    if "employees" in burnout.columns else 0
-)
+pct_critical = 100 * total_critical / max(total_employees, 1)
 
 st.markdown(
     f'<div class="hero"><div>'
@@ -354,10 +352,10 @@ st.markdown(
     f'<p>Reference year: 6 Jan 2025 to 4 Jan 2026. '
     f'Synthetic data: associations, not proof of cause.</p></div>'
     f'<div class="metric-panel">'
-    f'<div class="metric-value">{total_critical}</div>'
+    f'<div class="metric-value">{total_critical:,}</div>'
     f'<div class="metric-label">employees at critical risk</div>'
     f'<div class="track"><div class="fill" style="width:{min(100, pct_critical):.0f}%"></div></div>'
-    f'<div class="metric-note">{total_critical:,} out of {int(burnout["employees"].sum()):,} '
+    f'<div class="metric-note">{total_critical:,} out of {total_employees:,} '
     f'employees ({pct_critical:.1f}%).</div></div></div>',
     unsafe_allow_html=True
 )
@@ -378,7 +376,7 @@ day_icon = stat_icon(
 )
 
 stats_html = (
-    stat_card("people", people_icon, f"{total_critical}", "critical burnout risk")
+    stat_card("people", people_icon, f"{total_employees:,}", "active employees")
     + stat_card("hours", hours_icon, f"{overtime.iloc[0]['avg_weekly_overtime']:.2f} h",
                 f"highest overtime · {critical_dept}")
     + stat_card("absence", absence_icon, f"{unplanned.iloc[0]['unplanned_rate_pct']:.1f}%",
