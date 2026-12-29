@@ -388,7 +388,7 @@ st.markdown(f'<div class="stats">{stats_html}</div>', unsafe_allow_html=True)
 
 # ------------------------------------------------------------------ 1. Critical department
 
-section_title("01", "Critical department (workload)", "Who carries the heaviest workload?")
+section_title("01", "Critical department", "Who carries the heaviest workload?")
 
 with card("overtime"):
     title("Average weekly overtime per employee")
@@ -579,7 +579,7 @@ with card("protective"):
 
 # ------------------------------------------------------------------ 7. Domino risk
 
-section_title("07", "Burnout domino risk (contagion)",
+section_title("07", "Burnout domino risk",
               "Index = % of Seniors/Leads who left or are critical × Juniors per Senior/Lead.")
 
 with card("domino"):
